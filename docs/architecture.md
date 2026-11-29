@@ -35,6 +35,7 @@ canonical agent/package id 是 `mas`，machine domain id 是 `medautoscience`，
 
 MAS 只消费 host 注入的 runtime/provider payload，校验 study、route、Attempt 与 authority identity；不启动私有 runtime、解析 OPL binary 或自行发起 provider transport。OPL Python SDK (`opl_client`) 由 `OPL_PYTHON_CLIENT_DIR` 指向的 Framework `sdks/python-client` 提供，本仓不 vendoring 或锁定 Framework implementation。
 
+<a id="product-boundaries"></a>
 ## 产品与 Workbench 边界
 
 MAS 不维护 repo-local product shell、cockpit、Portal、HTML/Markdown renderer 或终端 action shell。CLI、MCP、Skill、product-entry、status read model、workbench drilldown 与 action transport 由 OPL 从 MAS pack 生成或托管：
