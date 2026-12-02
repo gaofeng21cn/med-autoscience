@@ -68,7 +68,7 @@ def test_managed_authority_handler_issues_exact_owner_result(
     ).validate(first)
 
 
-def test_managed_authority_attempt_must_differ_from_generation_producer(
+def test_managed_authority_attempt_may_match_generation_producer(
     authority_records: Any,
 ) -> None:
     paper = authority_records.paper_request()
@@ -84,8 +84,7 @@ def test_managed_authority_attempt_must_differ_from_generation_producer(
 
     result = evaluate_build_dependency_currentness_authority(request)
 
-    assert result["status"] == "invalid_host_input"
-    assert "must differ from generation producer attempt" in result["error"]["detail"]
+    assert result["status"] == "owner_authority"
     _validator(
         "mas-build-dependency-currentness-authority.output.schema.json"
     ).validate(result)
@@ -247,12 +246,12 @@ def test_output_schema_rejects_empty_objects_and_canonical_field_tampering(
 
     tampered_provenance = deepcopy(result)
     tampered_provenance["opl_injection_provenance"][
-        "host_context_authority_ref_field"
-    ] = "forged_authority_ref"
+        "owner_ledger_history_ref"
+    ]["kind"] = "mas_artifact"
     assert not validator.is_valid(tampered_provenance)
 
 
-def test_owner_handler_output_round_trips_through_host_bound_paper_mission(
+def test_owner_handler_output_round_trips_through_paper_mission(
     authority_records: Any,
 ) -> None:
     paper = authority_records.paper_request()
@@ -276,12 +275,6 @@ def test_owner_handler_output_round_trips_through_host_bound_paper_mission(
         "authority_ref": authority_result["authority_ref"],
         "authority_record": authority_result["authority_record"],
     }
-    assert paper["host_context"][
-        "build_dependency_currentness_authority_ref"
-    ] == authority_result["authority_ref"]
-    assert paper["host_context"][
-        "build_dependency_currentness_authority_issuer_attempt_ref"
-    ] == authority_result["authority_record"]["issuer_attempt_ref"]
     result = evaluate_paper_mission_authority(paper)
     assert result["status"] == "owner_receipt"
     assert result["owner_receipt"][
@@ -316,14 +309,8 @@ def test_registry_action_declares_managed_attempt_integration_dependency() -> No
         "handler:mas.build-dependency-currentness-authority-evaluate"
     )
     provenance = action["authority_boundary"]
-    assert provenance["requires_distinct_managed_authority_attempt"] is True
+    assert provenance["requires_managed_authority_attempt_provenance"] is True
     assert provenance["requires_managed_authority_attempt_receipt"] is True
     assert provenance["requires_owner_ledger_ref"] is True
     assert provenance["opl_must_persist_owner_result_before_paper_mission_injection"] is True
-    assert provenance["paper_mission_host_context_authority_ref_field"] == (
-        "build_dependency_currentness_authority_ref"
-    )
-    assert provenance["paper_mission_host_context_issuer_attempt_ref_field"] == (
-        "build_dependency_currentness_authority_issuer_attempt_ref"
-    )
     assert provenance["runtime_integration_status"] == "declared_not_current"

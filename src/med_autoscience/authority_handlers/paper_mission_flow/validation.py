@@ -32,47 +32,11 @@ def _validate_review_currentness_receipt_ref(request: Mapping[str, Any]) -> None
         )
 
 
-def _validate_selected_build_currentness_authority(
-    request: Mapping[str, Any],
-) -> None:
-    authority = request["selected_build_currentness_authority"]
-    selected_build = request["generation_manifest"].get("selected_build_binding")
-    if authority is None or selected_build is None:
+def _validate_selected_build(request: Mapping[str, Any]) -> None:
+    manifest = request["generation_manifest"]
+    selected_build = manifest.get("selected_build_binding")
+    if selected_build is None:
         return
-    record = authority["authority_record"]
-    receipt = selected_build["dependency_currentness_receipt"]
-    host_authority_ref = request["host_context"][
-        "build_dependency_currentness_authority_ref"
-    ]
-    host_issuer_attempt_ref = request["host_context"][
-        "build_dependency_currentness_authority_issuer_attempt_ref"
-    ]
-    if host_authority_ref is None or host_issuer_attempt_ref is None:
-        raise RequestShapeError(
-            "selected build currentness authority requires host-bound authority refs"
-        )
-    if authority["authority_ref"] != host_authority_ref:
-        raise RequestShapeError(
-            "selected build currentness authority does not match host-bound authority ref"
-        )
-    if record["issuer_attempt_ref"] != host_issuer_attempt_ref:
-        raise RequestShapeError(
-            "selected build currentness authority issuer attempt does not match "
-            "host-bound authority attempt"
-        )
-    if receipt["authority_ref"] != authority["authority_ref"]:
-        raise RequestShapeError(
-            "selected build currentness receipt does not bind the current owner "
-            "authority record"
-        )
-    current_authority_refs = request["review_authority"]["currentness_receipt"].get(
-        "current_build_dependency_authority_refs", []
-    )
-    if current_authority_refs != [authority["authority_ref"]]:
-        raise RequestShapeError(
-            "selected build currentness authority is not current in the MAS "
-            "authority record"
-        )
     if selected_build["dependency_currentness"] != "current":
         raise RequestShapeError(
             "selected build dependencies must be current for paper mission authority"
@@ -81,6 +45,16 @@ def _validate_selected_build_currentness_authority(
         raise RequestShapeError(
             "selected build root reader output must match selected build bytes"
         )
+
+    authority = request["selected_build_currentness_authority"]
+    if authority is None:
+        return
+    receipt = selected_build["dependency_currentness_receipt"]
+    if receipt["authority_ref"] != authority["authority_ref"]:
+        raise RequestShapeError(
+            "selected build currentness receipt does not reference its owner authority record"
+        )
+    record = authority["authority_record"]
     if record["dependency_manifest_ref"] != selected_build["dependency_manifest_ref"]:
         raise RequestShapeError(
             "selected build currentness authority dependency manifest is not current"
@@ -89,110 +63,73 @@ def _validate_selected_build_currentness_authority(
         raise RequestShapeError(
             "selected build currentness authority status does not match generation"
         )
-    response_sync = request["generation_manifest"].get("reviewer_response_sync")
-    if response_sync is None:
-        raise RequestShapeError(
-            "selected build currentness authority requires reviewer response currentness"
-        )
-    response_currentness = record["reviewer_response_currentness"]
-    expected_response_currentness = {
-        "generation_id": request["generation_manifest"]["generation_id"],
-        "candidate_state": response_sync["candidate_state"],
-        "response_ref": response_sync["response_ref"],
-        "post_freeze_disposition": response_sync["post_freeze_disposition"],
-        "external_synthesis_ref": response_sync["external_synthesis_ref"],
-        "new_revision_ref": response_sync["new_revision_ref"],
-    }
-    if any(
-        response_currentness[field] != expected
-        for field, expected in expected_response_currentness.items()
-    ):
-        raise RequestShapeError(
-            "selected build currentness authority does not bind current reviewer "
-            "response generation and exact bytes"
-        )
-    if (
-        response_sync["candidate_state"] == "frozen"
-        and response_currentness["new_revision_ref"] is None
-        and response_currentness["response_ref"]
-        != response_currentness["prior_frozen_response_ref"]
-    ):
-        raise RequestShapeError(
-            "same frozen generation cannot replace reviewer response exact bytes"
-        )
-    review_epoch = request["review_authority"]["currentness_receipt"][
-        "authority_epoch"
-    ]
-    if record["authority_epoch"] != review_epoch:
-        raise RequestShapeError(
-            "selected build currentness authority epoch is not current"
-        )
-    issuer_attempt = record["issuer_attempt_ref"]
-    producer_attempt = request["host_context"]["producer_attempt_ref"]
-    if (
-        issuer_attempt["ref"] == producer_attempt["ref"]
-        or issuer_attempt["sha256"] == producer_attempt["sha256"]
-    ):
-        raise RequestShapeError(
-            "selected build currentness authority issuer attempt must differ from "
-            "generation producer attempt"
-        )
 
-
-def _validate_cross_record_lineage(request: Mapping[str, Any]) -> None:
-    producer_attempt = request["host_context"]["producer_attempt_ref"]
-    output_ref = request["host_context"]["output_ref"]
-    currentness = request["review_authority"]["currentness_receipt"]
-    lane_currentness = {
-        item["review_lane"]: item for item in currentness.get("lane_currentness", [])
-    }
-    reviewer_attempts: list[tuple[str, str]] = []
-    for wrapper in request["generation_manifest"]["independent_review_receipts"]:
-        receipt = wrapper["receipt"]
-        reviewer_attempt = receipt["reviewer_attempt_ref"]
+    response_sync = manifest.get("reviewer_response_sync")
+    if response_sync is not None:
+        response = record["reviewer_response_currentness"]
+        response_refs = (
+            "response_ref",
+            "post_freeze_disposition",
+            "external_synthesis_ref",
+            "new_revision_ref",
+        )
+        if any(response[name] != response_sync[name] for name in response_refs):
+            raise RequestShapeError(
+                "build currentness response refs do not match the generation manifest"
+            )
+        if response["generation_id"] != manifest["generation_id"]:
+            raise RequestShapeError(
+                "build currentness response generation does not match the manifest"
+            )
         if (
-            reviewer_attempt["ref"] == producer_attempt["ref"]
-            or reviewer_attempt["sha256"] == producer_attempt["sha256"]
+            response_sync["candidate_state"] == "frozen"
+            and response["prior_frozen_response_ref"] != response_sync["response_ref"]
+            and response_sync["new_revision_ref"] is None
         ):
             raise RequestShapeError(
-                "reviewer attempt must differ from producer attempt"
+                "same frozen generation cannot replace reviewer response exact bytes"
             )
-        lane_status = lane_currentness.get(receipt["review_lane"], {}).get(
-            "currentness_status", "fresh"
+
+
+def _validate_output_links(request: Mapping[str, Any]) -> None:
+    host = request["host_context"]
+    output_ref = host["output_ref"]
+    lane_status = {
+        item["review_lane"]: item["currentness_status"]
+        for item in request["review_authority"]["currentness_receipt"].get(
+            "lane_currentness", []
         )
-        if lane_status == "fresh" and receipt["producer_output_ref"] != output_ref:
+    }
+    for wrapper in request["generation_manifest"]["independent_review_receipts"]:
+        receipt = wrapper["receipt"]
+        if receipt["reviewer_attempt_ref"]["ref"] == host["producer_attempt_ref"]["ref"]:
+            raise RequestShapeError("reviewer attempt must differ from producer attempt")
+        if (
+            lane_status.get(receipt["review_lane"], "fresh") == "fresh"
+            and receipt["producer_output_ref"] != output_ref
+        ):
             raise RequestShapeError(
                 "review receipt is not bound to the exact hosted output record"
             )
-        reviewer_attempts.append((reviewer_attempt["ref"], reviewer_attempt["sha256"]))
-    if len(reviewer_attempts) != len(set(reviewer_attempts)):
-        raise RequestShapeError("review lanes require separate reviewer attempts")
-    revision_binding = request["revision_consumption"]
-    if revision_binding["binding_status"] == "bound":
-        revision_receipt = revision_binding["consumption_receipt"]
-        mission = request["mission"]
-        if any(
-            revision_receipt["mission_identity"][name] != mission[name]
-            for name in ("program_id", "study_id", "mission_id")
-        ):
-            raise RequestShapeError(
-                "revision consumption receipt mission_identity does not match the request"
-            )
-        if (
-            revision_receipt["generation_id"]
-            != request["generation_manifest"]["generation_id"]
-        ):
-            raise RequestShapeError(
-                "revision consumption receipt generation_id does not match the manifest"
-            )
-        if revision_receipt["producer_attempt_ref"] != producer_attempt:
-            raise RequestShapeError(
-                "revision consumption receipt producer_attempt_ref does not match the host"
-            )
-        if revision_receipt["producer_output_ref"] != output_ref:
-            raise RequestShapeError(
-                "revision consumption receipt producer_output_ref does not match the host"
-            )
+
+    revision = request["revision_consumption"]["consumption_receipt"]
+    if revision is None:
+        return
+    if any(
+        revision["mission_identity"][name] != request["mission"][name]
+        for name in ("program_id", "study_id", "mission_id")
+    ):
+        raise RequestShapeError(
+            "revision consumption receipt mission_identity does not match the request"
+        )
+    if revision["generation_id"] != request["generation_manifest"]["generation_id"]:
+        raise RequestShapeError(
+            "revision consumption receipt generation_id does not match the manifest"
+        )
+    if revision["producer_output_ref"] != output_ref:
+        raise RequestShapeError(
+            "revision consumption receipt producer_output_ref does not match the host"
+        )
 
 
 def _candidate_admission_issue(
@@ -225,8 +162,6 @@ def _candidate_admission_issue(
         for item in manifest["artifacts"]
     }
     mission = request["mission"]
-    currentness = request["review_authority"]["currentness_receipt"]
-    authority_epoch = currentness["authority_epoch"]
     supplied_receipts = {
         (
             item["receipt_ref"]["ref"],
@@ -270,8 +205,6 @@ def _candidate_admission_issue(
         source_receipt = receipt["source_input_digest"]
         stale = any(
             (
-                currentness["schema_version"] == 1
-                and receipt["authority_epoch"] != authority_epoch,
                 receipt["generation_id"] != manifest["generation_id"],
                 (
                     "source_input_digest",
@@ -392,14 +325,10 @@ def _review_currentness_issue(
             "supply the exact review receipt inventory authorized by MAS currentness",
             None,
         )
-    if any(
-        item["receipt"]["authority_epoch"] != currentness["authority_epoch"]
-        or item["receipt"]["review_request_ref"] != review_request
-        for item in reviews
-    ):
+    if any(item["receipt"]["review_request_ref"] != review_request for item in reviews):
         return (
             "independent_review_stale_after_canonical_change",
-            "replace receipts issued for an older authority epoch or review request",
+            "replace receipts issued for an older review request",
             None,
         )
     affected = [
@@ -491,11 +420,6 @@ def _review_currentness_issue_v2(
                 lane_state["current_review_receipt_ref"] != wrapper["receipt_ref"],
                 lane_state["current_review_request_ref"]
                 != receipt["review_request_ref"],
-                lane_state["review_authority_epoch"] != receipt["authority_epoch"],
-                lane_state["review_receipt_issued_generation_id"]
-                != receipt["issued_generation_id"],
-                lane_state["review_receipt_issued_generation_manifest_sha256"]
-                != receipt["issued_generation_manifest_sha256"],
                 _exact_ref_identity(lane_state["current_review_request_ref"])
                 in {
                     _exact_ref_identity(item)
@@ -540,8 +464,6 @@ def _review_currentness_issue_v2(
                 if any(
                     (
                         receipt["issued_generation_id"] != manifest["generation_id"],
-                        receipt["issued_generation_manifest_sha256"]
-                        != manifest["generation_manifest_sha256"],
                         receipt_admissions != current_admissions,
                         review_scope_member_projection(receipt["reviewed_members"])
                         != review_scope_member_projection(scope["reviewed_members"]),
@@ -559,8 +481,6 @@ def _review_currentness_issue_v2(
                         provenance["origin_generation_manifest_ref"] == manifest_ref,
                         provenance["origin_generation_id"]
                         != receipt["issued_generation_id"],
-                        provenance["origin_generation_manifest_ref"]["sha256"]
-                        != receipt["issued_generation_manifest_sha256"],
                         provenance["origin_review_request_ref"]
                         != receipt["review_request_ref"],
                         provenance["origin_review_receipt_ref"]

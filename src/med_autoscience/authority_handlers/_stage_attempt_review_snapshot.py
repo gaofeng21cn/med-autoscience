@@ -7,12 +7,9 @@ from pathlib import Path
 from typing import Any
 
 from ._opl_helpers.stage_attempt_snapshot import (
-    ATTEMPT_BINDING_ENV_KEYS as _ATTEMPT_BINDING_ENV_KEYS,
     StageAttemptSnapshotError,
-    fingerprint_workspace_source_file,
     inject_snapshot_materialization_into_closeout,
     read_stage_attempt_environment,
-    resolve_workspace_source_path,
     verify_workspace_member_source_refs,
 )
 
@@ -39,28 +36,6 @@ def _attempt_environment(
             domain_id="medautoscience",
             environ=environ,
         )
-    except StageAttemptSnapshotError as error:
-        raise RequestShapeError(str(error)) from error
-
-
-def _workspace_source_path(
-    workspace_root: Path,
-    source_ref: str,
-    field: str,
-) -> Path:
-    try:
-        return resolve_workspace_source_path(workspace_root, source_ref, field)
-    except StageAttemptSnapshotError as error:
-        raise RequestShapeError(str(error)) from error
-
-
-def _file_identity(
-    workspace_root: Path,
-    path: Path,
-    field: str,
-) -> tuple[int, str]:
-    try:
-        return fingerprint_workspace_source_file(workspace_root, path, field)
     except StageAttemptSnapshotError as error:
         raise RequestShapeError(str(error)) from error
 

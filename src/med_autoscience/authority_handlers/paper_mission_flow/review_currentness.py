@@ -253,9 +253,6 @@ def _normalize_review_currentness_receipt_v2(value: Any) -> dict[str, Any]:
         )
     return {
         **core,
-        "current_build_dependency_authority_refs": core.get(
-            "current_build_dependency_authority_refs", []
-        ),
         "receipt_id": expected_id,
         "receipt_size_bytes": expected_size,
         "receipt_fingerprint": expected_fingerprint,

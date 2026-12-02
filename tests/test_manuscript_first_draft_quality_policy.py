@@ -157,12 +157,6 @@ def test_v2_application_and_skill_receipts_are_exact_and_readback_visible() -> N
         "selected_build_dependency_currentness_requires_expanded_sealed_owner_receipt"
     ] is True
     assert invariants[
-        "selected_build_dependency_currentness_requires_separate_current_owner_authority"
-    ] is True
-    assert invariants[
-        "generation_producer_cannot_issue_build_dependency_currentness_authority"
-    ] is True
-    assert invariants[
         "selected_build_currentness_applies_to_every_paper_mission_request"
     ] is True
     assert invariants[

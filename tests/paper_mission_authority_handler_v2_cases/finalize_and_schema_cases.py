@@ -322,20 +322,6 @@ def test_draft202012_input_schemas_accept_exact_records_and_reject_old_abi(
         authority_records.candidate_request(manifest_version=2)
     )
     paper_validator.validate(authority_records.paper_request(manifest_version=2))
-    old_v2_without_build_authority_field = authority_records.paper_request(
-        manifest_version=2,
-        include_revision_generation_bindings=False,
-    )
-    old_v2_without_build_authority_field["review_authority"][
-        "currentness_receipt"
-    ].pop("current_build_dependency_authority_refs")
-    authority_records.reseal_review_currentness(
-        old_v2_without_build_authority_field
-    )
-    paper_validator.validate(old_v2_without_build_authority_field)
-    assert _evaluate(old_v2_without_build_authority_field)["status"] == (
-        "owner_receipt"
-    )
     paper_validator.validate(
         authority_records.paper_request(
             scope="publication_generation",

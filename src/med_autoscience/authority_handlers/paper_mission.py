@@ -53,9 +53,9 @@ from .paper_mission_flow.validation import (
     _review_currentness_issue_v2,
     _review_member_semantic_identities,
     _revision_consumption_issue,
-    _validate_cross_record_lineage,
+    _validate_output_links,
     _validate_review_currentness_receipt_ref,
-    _validate_selected_build_currentness_authority,
+    _validate_selected_build,
 )
 from .paper_mission_flow.quality import (
     _aggregate_review_status,

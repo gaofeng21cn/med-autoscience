@@ -123,15 +123,6 @@ def _normalize_request(request: Mapping[str, Any]) -> dict[str, Any]:
     ):
         raise RequestShapeError("schema_version must be integer 1")
     context = _normalize_authority_context(payload.get("authority_context"))
-    managed_attempt = context["managed_authority_attempt_ref"]
-    producer_attempt = context["generation_producer_attempt_ref"]
-    if (
-        managed_attempt["ref"] == producer_attempt["ref"]
-        or managed_attempt["sha256"] == producer_attempt["sha256"]
-    ):
-        raise RequestShapeError(
-            "managed authority attempt must differ from generation producer attempt"
-        )
     response_currentness = _normalize_reviewer_response_currentness(
         payload.get("reviewer_response_currentness")
     )
