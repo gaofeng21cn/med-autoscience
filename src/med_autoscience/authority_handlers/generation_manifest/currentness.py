@@ -257,7 +257,7 @@ def _normalize_dependency_currentness_receipt(
     *,
     dependency_manifest_ref: Mapping[str, Any],
     dependency_currentness: str,
-    receipt_ref: Any,
+    receipt_ref: Mapping[str, Any],
 ) -> dict[str, Any]:
     parsed = validate_record_model(_DependencyCurrentnessReceiptModel, value, field)
     if parsed.dependency_manifest_ref != dict(dependency_manifest_ref):
@@ -268,39 +268,21 @@ def _normalize_dependency_currentness_receipt(
         raise RequestShapeError(
             f"{field}.dependency_currentness does not match selected build binding"
         )
-    core = {
-        "receipt_kind": "mas_build_dependency_currentness_receipt",
-        "schema_version": 1,
-        "owner": "MedAutoScience",
-        "authority_role": "build_dependency_currentness_owner",
-        "authority_ref": parsed.authority_ref,
-        "dependency_manifest_ref": parsed.dependency_manifest_ref,
-        "dependency_currentness": parsed.dependency_currentness,
-    }
-    expected_fingerprint = fingerprint(core)
-    if parsed.receipt_fingerprint != expected_fingerprint:
-        raise RequestShapeError(f"{field}.receipt_fingerprint is invalid")
-    expected_size = len(canonical_json_bytes(core))
-    if parsed.receipt_size_bytes != expected_size:
-        raise RequestShapeError(f"{field}.receipt_size_bytes is invalid")
-    normalized_ref = _exact_ref(
-        receipt_ref,
-        f"{field}.receipt_ref",
-        "mas_build_dependency_currentness_receipt",
+    receipt = parsed.model_dump()
+    core = parsed.model_dump(
+        exclude={"receipt_id", "receipt_size_bytes", "receipt_fingerprint"}
     )
-    if normalized_ref != {
-        "kind": "mas_build_dependency_currentness_receipt",
-        "ref": parsed.receipt_id,
-        "size_bytes": expected_size,
-        "sha256": expected_fingerprint,
-    }:
+    if parsed.receipt_fingerprint != fingerprint(core):
+        raise RequestShapeError(f"{field}.receipt_fingerprint is invalid")
+    if parsed.receipt_size_bytes != len(canonical_json_bytes(core)):
+        raise RequestShapeError(f"{field}.receipt_size_bytes is invalid")
+    if (
+        receipt_ref["ref"] != parsed.receipt_id
+        or receipt_ref["size_bytes"] != parsed.receipt_size_bytes
+        or receipt_ref["sha256"] != parsed.receipt_fingerprint
+    ):
         raise RequestShapeError(f"{field}.receipt_ref does not match sealed receipt")
-    return {
-        **core,
-        "receipt_id": parsed.receipt_id,
-        "receipt_size_bytes": expected_size,
-        "receipt_fingerprint": expected_fingerprint,
-    }
+    return receipt
 
 
 def _normalize_affected_artifact_binding(

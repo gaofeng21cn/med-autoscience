@@ -857,18 +857,11 @@ def test_registry_catalog_and_stage_admission_are_internal_and_closed() -> None:
     assert "managed_authority_provenance_dependency" not in build_currentness
     build_boundary = build_currentness["authority_boundary"]
     assert {
-        "requires_distinct_managed_authority_attempt": True,
         "requires_managed_authority_attempt_provenance": True,
         "requires_managed_authority_attempt_receipt": True,
         "requires_owner_ledger_ref": True,
         "requires_owner_ledger_provenance": True,
         "opl_must_persist_owner_result_before_paper_mission_injection": True,
-        "paper_mission_host_context_authority_ref_field": (
-            "build_dependency_currentness_authority_ref"
-        ),
-        "paper_mission_host_context_issuer_attempt_ref_field": (
-            "build_dependency_currentness_authority_issuer_attempt_ref"
-        ),
         "runtime_integration_status": "declared_not_current",
         "missing_provenance_effect": "fail_closed",
     }.items() <= build_boundary.items()

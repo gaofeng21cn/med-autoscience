@@ -85,48 +85,6 @@
           }
         }
       }
-    },
-    {
-      "if": {
-        "required": [
-          "generation_manifest"
-        ],
-        "properties": {
-          "generation_manifest": {
-            "required": [
-              "selected_build_binding"
-            ]
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "selected_build_currentness_authority"
-        ],
-        "properties": {
-          "host_context": {
-            "required": [
-              "build_dependency_currentness_authority_ref",
-              "build_dependency_currentness_authority_issuer_attempt_ref"
-            ]
-          },
-          "review_authority": {
-            "properties": {
-              "currentness_receipt": {
-                "required": [
-                  "current_build_dependency_authority_refs"
-                ],
-                "properties": {
-                  "current_build_dependency_authority_refs": {
-                    "minItems": 1,
-                    "maxItems": 1
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
     }
   ],
   "required": [

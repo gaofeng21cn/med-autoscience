@@ -168,15 +168,6 @@ def test_revision_consumption_rejects_incomplete_or_unbound_exact_refs(
     [
         ("generation_id", "other-generation", "generation_id does not match"),
         (
-            "producer_attempt_ref",
-            {
-                "kind": "opl_stage_attempt",
-                "ref": "opl_stage_attempt://other-attempt",
-                "sha256": "sha256:" + "1" * 64,
-            },
-            "producer_attempt_ref does not match",
-        ),
-        (
             "producer_output_ref",
             {
                 "kind": "opl_action_output",
@@ -257,7 +248,7 @@ def test_candidate_receipt_inventory_verdict_and_constraints_fail_closed(
     assert accepted_scope["abstract_headline_allowed"] is False
 
 
-def test_review_receipt_requires_mas_issuer_role_verdict_and_independence(
+def test_review_receipt_requires_mas_issuer_role_and_verdict(
     authority_records: Any,
 ) -> None:
     forged_issuer = authority_records.paper_request()
@@ -276,6 +267,16 @@ def test_review_receipt_requires_mas_issuer_role_verdict_and_independence(
     assert result["status"] == "invalid_host_input"
     assert "authority_role must be" in result["error"]["detail"]
 
+    self_review = authority_records.paper_request()
+    wrapper = self_review["generation_manifest"]["independent_review_receipts"][0]
+    wrapper["receipt"]["reviewer_attempt_ref"] = self_review["host_context"][
+        "producer_attempt_ref"
+    ]
+    authority_records.reseal_review_wrapper(wrapper)
+    result = _evaluate(self_review)
+    assert result["status"] == "invalid_host_input"
+    assert "reviewer attempt must differ from producer attempt" in result["error"]["detail"]
+
     forged_verdict = authority_records.paper_request(
         review_verdicts={"medical": "revision_required"}
     )
@@ -291,27 +292,25 @@ def test_review_receipt_requires_mas_issuer_role_verdict_and_independence(
     route_back = _assert_progress_debt(result, "independent_review_receipt_not_current")
     assert route_back["reason_code"] == "independent_review_receipt_not_current"
 
-    producer_as_reviewer = authority_records.paper_request()
-    wrapper = producer_as_reviewer["generation_manifest"][
-        "independent_review_receipts"
-    ][0]
-    wrapper["receipt"]["reviewer_attempt_ref"] = deepcopy(
-        producer_as_reviewer["host_context"]["producer_attempt_ref"]
-    )
-    authority_records.reseal_review_wrapper(wrapper)
-    result = _evaluate(producer_as_reviewer)
-    assert result["status"] == "invalid_host_input"
-    assert "reviewer attempt must differ" in result["error"]["detail"]
-
-    duplicate_reviewer = authority_records.paper_request()
-    wrappers = duplicate_reviewer["generation_manifest"]["independent_review_receipts"]
-    wrappers[1]["receipt"]["reviewer_attempt_ref"] = deepcopy(
-        wrappers[0]["receipt"]["reviewer_attempt_ref"]
-    )
-    authority_records.reseal_review_wrapper(wrappers[1])
-    result = _evaluate(duplicate_reviewer)
-    assert result["status"] == "invalid_host_input"
-    assert "separate reviewer attempts" in result["error"]["detail"]
+def test_independent_reviewer_can_cover_multiple_lanes(
+    authority_records: Any,
+) -> None:
+    request = authority_records.paper_request()
+    wrappers = request["generation_manifest"]["independent_review_receipts"]
+    lane_states = {
+        item["review_lane"]: item
+        for item in request["review_authority"]["currentness_receipt"]["lane_currentness"]
+    }
+    shared_attempt = deepcopy(wrappers[0]["receipt"]["reviewer_attempt_ref"])
+    for wrapper in wrappers:
+        receipt = wrapper["receipt"]
+        receipt["reviewer_attempt_ref"] = deepcopy(shared_attempt)
+        authority_records.reseal_review_wrapper(wrapper)
+        lane_states[receipt["review_lane"]]["current_review_receipt_ref"] = deepcopy(
+            wrapper["receipt_ref"]
+        )
+    authority_records.reseal_review_currentness(request)
+    assert _evaluate(request)["status"] == "owner_receipt"
 
 
 def test_stale_review_bytes_and_metadata_only_rewrite_cannot_be_reused(

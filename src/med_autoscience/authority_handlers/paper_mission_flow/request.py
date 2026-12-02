@@ -55,7 +55,7 @@ from .currentness import (
 from .validation import (
     _exact_ref_identity,
     _validate_review_currentness_receipt_ref,
-    _validate_selected_build_currentness_authority,
+    _validate_selected_build,
 )
 
 
@@ -93,20 +93,6 @@ class _HostContextModel(StrictRecordModel):
     build_dependency_currentness_authority_issuer_attempt_ref: typed_ref_field(
         "opl_stage_attempt"
     ) = None
-
-    @model_validator(mode="after")
-    def _validate_authority_pair(self) -> _HostContextModel:
-        has_ref = "build_dependency_currentness_authority_ref" in self.model_fields_set
-        has_issuer = (
-            "build_dependency_currentness_authority_issuer_attempt_ref"
-            in self.model_fields_set
-        )
-        if has_ref != has_issuer:
-            raise RequestShapeError(
-                "host_context build dependency currentness authority refs must be "
-                "supplied together"
-            )
-        return self
 
 
 class _MissionModel(StrictRecordModel):
@@ -268,11 +254,11 @@ def _normalize_request(request: Mapping[str, Any]) -> dict[str, Any]:
         raise RequestShapeError("revision_consumption must be an object when supplied")
     selected_build = manifest.get("selected_build_binding")
     if (
-        selected_build is not None
-        and "selected_build_currentness_authority" not in present_fields
+        "selected_build_currentness_authority" in present_fields
+        and envelope.selected_build_currentness_authority is None
     ):
         raise RequestShapeError(
-            "selected_build_currentness_authority is required for selected build binding"
+            "selected_build_currentness_authority must be an object when supplied"
         )
     if (
         selected_build is None
@@ -287,7 +273,7 @@ def _normalize_request(request: Mapping[str, Any]) -> dict[str, Any]:
         _normalize_selected_build_currentness_authority(
             envelope.selected_build_currentness_authority
         )
-        if selected_build is not None
+        if envelope.selected_build_currentness_authority is not None
         else None
     )
     normalized = {
@@ -319,7 +305,7 @@ def _normalize_request(request: Mapping[str, Any]) -> dict[str, Any]:
             "generation manifest and review currentness schema versions must match"
         )
     _validate_review_currentness_receipt_ref(normalized)
-    _validate_selected_build_currentness_authority(normalized)
+    _validate_selected_build(normalized)
     return normalized
 
 

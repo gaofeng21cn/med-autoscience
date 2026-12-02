@@ -160,9 +160,6 @@ class RevisionFixtures(ProfessionalQualityFixtures):
             "sha256": authority_sha256,
         }
         authority["authority_ref"] = authority_ref
-        request["review_authority"]["currentness_receipt"][
-            "current_build_dependency_authority_refs"
-        ] = [deepcopy(authority_ref)]
         request["generation_manifest"]["selected_build_binding"][
             "dependency_currentness_receipt"
         ]["authority_ref"] = deepcopy(authority_ref)

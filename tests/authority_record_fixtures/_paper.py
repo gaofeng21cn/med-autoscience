@@ -195,15 +195,6 @@ class PaperMissionFixtures(CandidateAdmissionFixtures, ReviewFixtures):
                 }
             )
         else:
-            currentness_core["current_build_dependency_authority_refs"] = (
-                [
-                    deepcopy(
-                        selected_build_currentness_authority["authority_ref"]
-                    )
-                ]
-                if selected_build_currentness_authority is not None
-                else []
-            )
             currentness_core["lane_currentness"] = [
                 {
                     "review_lane": wrapper["receipt"]["review_lane"],
@@ -357,15 +348,5 @@ class PaperMissionFixtures(CandidateAdmissionFixtures, ReviewFixtures):
         if selected_build_currentness_authority is not None:
             request["selected_build_currentness_authority"] = (
                 selected_build_currentness_authority
-            )
-            request["host_context"][
-                "build_dependency_currentness_authority_ref"
-            ] = deepcopy(selected_build_currentness_authority["authority_ref"])
-            request["host_context"][
-                "build_dependency_currentness_authority_issuer_attempt_ref"
-            ] = deepcopy(
-                selected_build_currentness_authority["authority_record"][
-                    "issuer_attempt_ref"
-                ]
             )
         return request

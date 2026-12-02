@@ -76,7 +76,7 @@ from .validation import (
     _candidate_admission_issue,
     _review_currentness_issue,
     _revision_consumption_issue,
-    _validate_cross_record_lineage,
+    _validate_output_links,
 )
 
 def evaluate_paper_mission_authority(request: Mapping[str, Any]) -> dict[str, Any]:
@@ -84,7 +84,7 @@ def evaluate_paper_mission_authority(request: Mapping[str, Any]) -> dict[str, An
 
     try:
         normalized = _normalize_request(request)
-        _validate_cross_record_lineage(normalized)
+        _validate_output_links(normalized)
     except RequestShapeError as error:
         return _invalid_host_input(str(error))
 

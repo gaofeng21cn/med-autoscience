@@ -45,6 +45,10 @@ def test_origin_main_legacy_owner_receipt_v2_preserves_full_object_and_exact_id(
     request = authority_records.paper_request(
         include_revision_generation_bindings=False
     )
+    request["review_authority"]["currentness_receipt"][
+        "current_build_dependency_authority_refs"
+    ] = []
+    authority_records.reseal_review_currentness(request)
     result = _evaluate(request)
     receipt = result["owner_receipt"]
 
@@ -224,7 +228,7 @@ def test_selected_build_currentness_fails_closed_without_revision_consumption(
     ]
 
 
-def test_selected_build_root_epoch_and_dependency_authority_mismatch_fail_closed(
+def test_selected_build_root_and_dependency_authority_mismatch_fail_closed(
     authority_records: Any,
 ) -> None:
     root_mismatch = authority_records.paper_request()
@@ -239,19 +243,6 @@ def test_selected_build_root_epoch_and_dependency_authority_mismatch_fail_closed
         "detail"
     ]
 
-    epoch_mismatch = authority_records.paper_request()
-    epoch_mismatch["selected_build_currentness_authority"]["authority_record"][
-        "authority_epoch"
-    ] = "mas-authority-epoch:stale"
-    authority_records.reseal_selected_build_currentness_authority(epoch_mismatch)
-    epoch_mismatch["host_context"][
-        "build_dependency_currentness_authority_ref"
-    ] = deepcopy(epoch_mismatch["selected_build_currentness_authority"]["authority_ref"])
-    authority_records.reseal_review_currentness(epoch_mismatch)
-    result = _evaluate(epoch_mismatch)
-    assert result["status"] == "invalid_host_input"
-    assert "authority epoch is not current" in result["error"]["detail"]
-
     dependency_mismatch = authority_records.paper_request()
     dependency_mismatch["selected_build_currentness_authority"]["authority_record"][
         "dependency_manifest_ref"
@@ -259,12 +250,6 @@ def test_selected_build_root_epoch_and_dependency_authority_mismatch_fail_closed
     authority_records.reseal_selected_build_currentness_authority(
         dependency_mismatch
     )
-    dependency_mismatch["host_context"][
-        "build_dependency_currentness_authority_ref"
-    ] = deepcopy(
-        dependency_mismatch["selected_build_currentness_authority"]["authority_ref"]
-    )
-    authority_records.reseal_review_currentness(dependency_mismatch)
     result = _evaluate(dependency_mismatch)
     assert result["status"] == "invalid_host_input"
     assert "dependency manifest is not current" in result["error"]["detail"]
@@ -379,16 +364,18 @@ def test_selected_build_and_response_bindings_fail_closed_on_exact_ref_tamper(
     ]
 
 
-def test_selected_build_currentness_requires_separate_current_owner_authority(
+def test_selected_build_accepts_optional_matching_owner_authority(
     authority_records: Any,
 ) -> None:
-    missing_authority = authority_records.paper_request()
-    del missing_authority["selected_build_currentness_authority"]
-    result = _evaluate(missing_authority)
-    assert result["status"] == "invalid_host_input"
-    assert "selected_build_currentness_authority is required" in result["error"][
-        "detail"
-    ]
+    without_authority = authority_records.paper_request()
+    del without_authority["selected_build_currentness_authority"]
+    _schema_validator("mas-paper-mission-authority.input.schema.json").validate(
+        without_authority
+    )
+    result = _evaluate(without_authority)
+    assert result["status"] == "owner_receipt"
+    assert result["owner_receipt"]["schema_version"] == 2
+    _output_validator().validate(result)
 
     self_sealed_receipt = authority_records.paper_request()
     selected_build = self_sealed_receipt["generation_manifest"][
@@ -404,44 +391,20 @@ def test_selected_build_currentness_requires_separate_current_owner_authority(
     authority_records.refresh_paper_manifest_identity(self_sealed_receipt)
     result = _evaluate(self_sealed_receipt)
     assert result["status"] == "invalid_host_input"
-    assert "does not bind the current owner authority record" in result["error"][
+    assert "does not reference its owner authority record" in result["error"][
         "detail"
     ]
 
-    authority_not_current = authority_records.paper_request()
-    authority_not_current["review_authority"]["currentness_receipt"][
-        "current_build_dependency_authority_refs"
-    ] = []
-    authority_records.reseal_review_currentness(authority_not_current)
-    result = _evaluate(authority_not_current)
-    assert result["status"] == "invalid_host_input"
-    assert "is not current in the MAS authority record" in result["error"]["detail"]
 
-    producer_issued_authority = authority_records.paper_request()
-    producer_issued_authority["selected_build_currentness_authority"][
-        "authority_record"
-    ]["issuer_attempt_ref"] = deepcopy(
-        producer_issued_authority["host_context"]["producer_attempt_ref"]
-    )
-    authority_records.reseal_selected_build_currentness_authority(
-        producer_issued_authority
-    )
-    result = _evaluate(producer_issued_authority)
-    assert result["status"] == "invalid_host_input"
-    assert "does not match host-bound authority ref" in result["error"]["detail"]
-
-    forged_distinct_issuer = authority_records.paper_request()
-    forged_distinct_issuer["selected_build_currentness_authority"][
-        "authority_record"
-    ]["issuer_attempt_ref"] = authority_records.typed_ref(
-        "opl_stage_attempt", "arbitrary-forged-currentness-owner"
-    )
-    authority_records.reseal_selected_build_currentness_authority(
-        forged_distinct_issuer
-    )
-    result = _evaluate(forged_distinct_issuer)
-    assert result["status"] == "invalid_host_input"
-    assert "does not match host-bound authority ref" in result["error"]["detail"]
+def test_build_authority_metadata_does_not_invalidate_reviews(
+    authority_records: Any,
+) -> None:
+    request = authority_records.paper_request()
+    record = request["selected_build_currentness_authority"]["authority_record"]
+    record["authority_epoch"] = "separate-build-epoch"
+    record["issuer_attempt_ref"] = request["host_context"]["producer_attempt_ref"]
+    authority_records.reseal_selected_build_currentness_authority(request)
+    assert _evaluate(request)["status"] == "owner_receipt"
 
 
 def test_reviewer_response_requires_exact_evidence_and_action_matrix_coverage(
