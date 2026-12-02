@@ -16,12 +16,4 @@
 - 过时模块、接口、测试和文档在真实调用者切换后直接退役。独特决策理由或上游来源才保留历史档案；普通执行记录与已被接替的说明由 Git 历史保存。
 - 文档语义由人工/AI 根据实现判断；机器只检查链接、资源、schema、生成完整性及真实安全边界，不固定措辞、标题、段落或清单数量。
 
-<!-- CODEGRAPH_START -->
-## CodeGraph
-
-- 本仓库使用本地 `.codegraph/` 索引；该目录不得纳入 Git。
-- 定义、调用、影响范围和代码路径等结构检索优先使用 CodeGraph；字面文本检索使用 `rg`。
-- 索引缺失或过期时运行 `codegraph init .` 或 `codegraph sync .`。
-<!-- CODEGRAPH_END -->
-
 - 软件包发布统一使用 OPL OCI 流程和标准安装入口，不创建或保留独立 GitHub Release 页面及附件。共享规则由 Framework 的 docs/delivery/artifact-package-lifecycle-boundary.md 持有。
