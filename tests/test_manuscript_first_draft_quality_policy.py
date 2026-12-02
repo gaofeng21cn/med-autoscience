@@ -129,14 +129,6 @@ def test_v2_application_and_skill_receipts_are_exact_and_readback_visible() -> N
     output_schema = _load(
         "contracts/schemas/v2/mas-paper-mission-authority.output.schema.json"
     )
-    stage_pack = _load("contracts/mas-paper-study-stage-pack.json")
-    readback = stage_pack["reviewer_revision_default_mechanism"][
-        "stage_attempt_readback_contract"
-    ]
-    routing = readback["first_draft_professional_skill_routing"]
-    revision_sync = stage_pack["reviewer_revision_default_mechanism"][
-        "reviewer_response_sync_contract"
-    ]
 
     base = policy["base_first_draft_contract"]
     assert base["current_application_schema_version"] == 2
@@ -183,51 +175,6 @@ def test_v2_application_and_skill_receipts_are_exact_and_readback_visible() -> N
         "independently_reviewed_response_requires_current_manifest_independent_reviewer_receipt"
     ] is True
     assert invariants["professional_payloads_remain_owned_by"] == "mas-scholar-skills"
-    assert revision_sync["early_analysis_generation_is_not_gated"] is True
-    assert revision_sync[
-        "higher_scope_manifest_does_not_preempt_earlier_mission_stage"
-    ] is True
-    assert revision_sync["applicable_mission_stages"] == [
-        "manuscript_authoring",
-        "review_and_quality_gate",
-        "finalize_and_publication_handoff",
-    ]
-    assert revision_sync["candidate_status_cannot_claim_owner_acceptance"] is True
-    assert revision_sync["owner_acceptance_requires_paper_mission_owner_receipt"] is True
-    assert revision_sync["action_matrix_item_ids_must_equal_response_comment_ids"] is True
-    assert revision_sync[
-        "implemented_or_independently_reviewed_requires_nonempty_exact_evidence_refs"
-    ] is True
-    assert revision_sync[
-        "build_dependency_currentness_authority_is_separately_host_injected"
-    ] is True
-    assert revision_sync[
-        "build_dependency_currentness_authority_ref_and_issuer_attempt_are_host_context_bound"
-    ] is True
-    assert revision_sync[
-        "build_dependency_currentness_authority_epoch_must_match_current_review_authority_epoch"
-    ] is True
-    assert revision_sync[
-        "build_dependency_currentness_authority_issuer_attempt_must_differ_from_generation_producer"
-    ] is True
-    assert revision_sync["implemented_candidate_evidence_kind"] == "mas_evidence"
-    assert revision_sync["independently_reviewed_candidate_evidence_kind"] == (
-        "mas_reviewer_receipt"
-    )
-    assert revision_sync[
-        "independently_reviewed_candidate_receipt_must_match_current_manifest_review_receipt"
-    ] is True
-    assert revision_sync["frozen_response_prior_exact_identity_required"] is True
-    assert revision_sync["frozen_response_owner_ledger_history_ref_required"] is True
-    assert revision_sync[
-        "frozen_response_history_must_reuse_build_currentness_owner_ledger_ref"
-    ] is True
-    assert revision_sync[
-        "same_generation_response_byte_replacement_requires_new_revision"
-    ] is True
-    assert revision_sync[
-        "external_synthesis_must_bind_original_frozen_response_bytes"
-    ] is True
 
     source_authority = policy["professional_skill_source_authority"]
     assert source_authority == {
@@ -271,34 +218,7 @@ def test_v2_application_and_skill_receipts_are_exact_and_readback_visible() -> N
         "receipt_ref",
         "input_artifact_bindings",
     }
-    assert set(PROFESSIONAL_MANUSCRIPT_SKILL_ROLES).issubset(
-        readback["professional_skill_ref_families"]
-    )
 
-    disposition = routing["candidate_disposition_contract"]
-    assert set(disposition["statuses"]) == set(
-        FIRST_DRAFT_QUALITY_DISPOSITION_STATUSES
-    )
-    assert disposition["satisfied_or_route_back_requires_nonempty_candidate_ref"] is True
-    assert routing["route_priority"] == list(FIRST_DRAFT_QUALITY_ROUTE_PRIORITY)
-    exact_readback = routing["exact_receipt_readback"]
-    assert exact_readback["exact_invocation_ref_required"] is True
-    assert exact_readback["exact_skill_receipt_ref_required"] is True
-    assert exact_readback["exact_input_artifact_bindings_required"] is True
-    semantic = routing["scholar_v2_semantic_policy_consumption"]
-    assert semantic["required_for_current_selected_build"] is True
-    assert semantic["legacy_v2_without_selected_build_read_compatible"] is True
-    assert semantic["reference_and_display_reuse_preflight_umbrella_policy"] is True
-    assert semantic[
-        "exact_invocation_receipt_policy_and_candidate_member_required"
-    ] is True
-    assert semantic["scholar_candidate_can_issue_mas_authority"] is False
-    assert semantic["opl_runtime_integration_status"] == "declared_not_current"
-    assert set(semantic["policy_ids"]) == {
-        "scholarskills_medical_initial_draft_preflight.v3",
-        "scholarskills_medical_initial_draft_preflight.v2",
-        "scholarskills_linked_prediction_performance.v3",
-    }
     invocation_contract = policy["professional_invocation_contract"]
     assert invocation_contract[
         "missing_duplicate_legacy_or_orphan_semantic_invocation_fails_closed"
@@ -315,12 +235,8 @@ def test_v2_application_and_skill_receipts_are_exact_and_readback_visible() -> N
     assert invocation_contract["external_skill_receipt_is_candidate_not_authority"] is True
 
     owner_receipt = output_schema["$defs"]["owner_receipt"]
-    assert exact_readback["owner_receipt_projection_field"] in owner_receipt[
-        "required"
-    ]
-    projection = owner_receipt["properties"][
-        exact_readback["owner_receipt_projection_field"]
-    ]
+    assert "professional_skill_receipt_projection" in owner_receipt["required"]
+    projection = owner_receipt["properties"]["professional_skill_receipt_projection"]
     assert set(projection["items"]["required"]) == {
         "skill_id",
         "target_id",
@@ -331,7 +247,6 @@ def test_v2_application_and_skill_receipts_are_exact_and_readback_visible() -> N
 
 def test_effective_authoring_surfaces_consume_current_first_draft_contract() -> None:
     manifest = _load("agent/stages/manifest.json")
-    stage_pack = _load("contracts/mas-paper-study-stage-pack.json")
     cycle_policy = _load("contracts/stage_quality_cycle_policy.json")
     pack_input = _load("contracts/pack_compiler_input.json")
     prompt = " ".join(_read("agent/prompts/manuscript_authoring.md").split())
@@ -347,12 +262,8 @@ def test_effective_authoring_surfaces_consume_current_first_draft_contract() -> 
     routing = authoring["stage_contract_extension"][
         "first_draft_professional_skill_routing"
     ]
-    paper_routing = stage_pack["reviewer_revision_default_mechanism"][
-        "stage_attempt_readback_contract"
-    ]["first_draft_professional_skill_routing"]
 
     assert routing["quality_policy_ref"] == POLICY_REF
-    assert paper_routing["quality_policy_ref"] == POLICY_REF
     assert routing["current_application_schema_version"] == 2
     assert routing["current_first_draft_required_specialists"] == [
         "medical-reference-integrity-auditor"
@@ -369,7 +280,6 @@ def test_effective_authoring_surfaces_consume_current_first_draft_contract() -> 
         "table_one": "medical-table-design",
         "reader_pdf": "medical-display-qc",
     }
-    assert routing["route_priority"] == paper_routing["route_priority"]
     assert routing["satisfied_or_route_back_requires_nonempty_candidate_ref"] is True
     assert routing["exact_skill_invocation_ref_required"] is True
     assert routing["exact_skill_receipt_ref_required"] is True
@@ -401,27 +311,6 @@ def test_effective_authoring_surfaces_consume_current_first_draft_contract() -> 
         "recorded event fraction is descriptive",
     ):
         assert required_text in prompt
-
-
-def test_specialist_skill_writeback_uses_current_developer_route_not_oma_work_order() -> None:
-    stage_pack = _load("contracts/mas-paper-study-stage-pack.json")
-    mechanism = stage_pack["reviewer_revision_default_mechanism"]
-    writeback = mechanism["specialist_skill_writeback_contract"]
-    handoff = writeback["work_order_handoff"]
-
-    assert all(
-        "OMA developer work order" not in route
-        for route in mechanism["trigger"]["large_revision_routes"]
-    )
-    assert writeback["route"].startswith("OPL developer-supervisor")
-    assert set(PROFESSIONAL_MANUSCRIPT_SKILL_ROLES).issubset(
-        writeback["target_skill_ref_families"]
-    )
-    assert handoff["source_owner"] == "one-person-lab"
-    assert handoff["source_surface"] == (
-        "developer_supervisor_direct_repo_fix_or_pr_route"
-    )
-    assert handoff["oma_can_emit_work_order"] is False
 
 
 def test_initial_draft_integrity_contract_machine_binds_all_nine_requirements() -> None:

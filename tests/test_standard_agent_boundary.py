@@ -18,16 +18,6 @@ ALLOWED_MAS_MODULE_REF_PREFIXES = (
     "med_autoscience.authority_handlers.study_initialization",
     "med_autoscience.authority_handlers.study_lifecycle_reactivation",
 )
-CANONICAL_RETIRED_DEFAULT_SURFACE_IDS = [
-    "cli",
-    "mcp",
-    "skill",
-    "product_entry",
-    "product_status",
-    "product_session",
-    "domain_handler",
-    "workbench",
-]
 
 
 def _load(relative_path: str) -> dict[str, object]:
@@ -154,8 +144,6 @@ def test_stage_action_field_declarations_match_shared_input_schema() -> None:
 
 def test_generated_surfaces_are_opl_owned_and_private_surfaces_are_forbidden() -> None:
     handoff = _load("contracts/generated_surface_handoff.json")
-    policy = _load("contracts/private_functional_surface_policy.json")
-    audit = _load("contracts/functional_privatization_audit.json")
 
     assert {surface["surface_id"] for surface in handoff["generated_surfaces"]} == {
         "cli",
@@ -170,29 +158,6 @@ def test_generated_surfaces_are_opl_owned_and_private_surfaces_are_forbidden() -
         surface["owner"] == "one-person-lab"
         for surface in handoff["generated_surfaces"]
     )
-    assert all(
-        value is False for value in policy["no_second_control_plane_gate"].values()
-    )
-    assert audit["status"] == (
-        "standard_domain_pack_and_registry_bound_authority_function_only"
-    )
-    assert len(audit["modules"]) == 6
-    assert all(
-        module["classification"] == "minimal_authority_function"
-        for module in audit["modules"]
-    )
-    assert audit["retired_default_surface_ids"] == (
-        CANONICAL_RETIRED_DEFAULT_SURFACE_IDS
-    )
-    assert audit["default_surface_boundary"] == {
-        "state": "physically_absent",
-        "owner": "one-person-lab",
-        "domain_repo_can_own_default_surface": False,
-        "verification_ref": "scripts/repo_hygiene_audit.py",
-    }
-    boundary_text = json.dumps(audit["default_surface_boundary"]).lower()
-    assert "allowlist" not in boundary_text
-    assert "whitelist" not in boundary_text
     assert (ROOT / "agent/primary_skill/SKILL.md").is_file()
     assert (
         ROOT / "src/med_autoscience/authority_handlers/paper_mission.py"

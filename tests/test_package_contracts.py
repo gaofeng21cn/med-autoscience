@@ -293,81 +293,6 @@ def test_package_import_and_hosted_entry_sources_resolve() -> None:
             assert (ROOT / binding["stage_manifest_ref"]).is_file()
 
 
-def test_historical_validator_release_set_stays_out_of_package_currentness() -> None:
-    package = json.loads((ROOT / "opl-package.json").read_text(encoding="utf-8"))
-    release = json.loads(
-        (ROOT / "contracts/mas_validator_release_set_receipt.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    catalog = json.loads(
-        (ROOT / "contracts/action_catalog.json").read_text(encoding="utf-8")
-    )
-
-    assert package["identity"]["version"] != release["package_version"]
-    assert "release_set_receipt_ref" not in package
-    assert release["release_set_id"] == "mas-validator-0.2.24"
-    assert release["package_version"] == "0.2.24"
-    assert release["source_ref"] == "refs/tags/v0.2.24"
-    assert "source_commit" not in release
-    assert release["supported_scope"]["kind"] == "exact_byte_domain_validator"
-    assert (
-        release["supported_scope"][
-            "qualification_work_item_provisioning_validation"
-        ]
-        is True
-    )
-    assert "tests/test_qualification_work_item_provisioning_authority.py" in (
-        release["verification"]["focused_test_refs"]
-    )
-    assert {
-        "contracts/schemas/v2/mas-qualification-work-item-provisioning-authority.input.schema.json",
-        "contracts/schemas/v2/mas-qualification-work-item-provisioning-authority.output.schema.json",
-    }.issubset(release["verification"]["schema_refs"])
-    assert release["trust_boundary"] == {
-        "independent_trust_root": False,
-        "malicious_host_complete_self_consistent_forgery_resistance": False,
-        "self_consistent_hashes_authenticate_bytes_not_issuer": True,
-        "requires_managed_authority_attempt_provenance": True,
-        "requires_owner_ledger_provenance": True,
-        "provenance_gate_owner": "one-person-lab",
-        "missing_provenance_effect": "fail_closed",
-    }
-    assert release["clearance"] == {
-        "package_validator_ready_after_release_readback": True,
-        "authoring_clearance": False,
-        "launch_clearance": False,
-        "publication_clearance": False,
-        "submission_clearance": False,
-    }
-    assert release["verification"]["exact_commit_and_artifact_binding"] == (
-        "annotated_tag_and_final_remote_readback"
-    )
-
-    internal_actions = {
-        action["action_id"]: action
-        for action in catalog["actions"]
-        if action["action_id"]
-        in {
-            "candidate_admission_authority_evaluate",
-            "build_dependency_currentness_authority_evaluate",
-            "paper_mission_authority_evaluate",
-        }
-    }
-    assert len(internal_actions) == 3
-    for action in internal_actions.values():
-        boundary = action["authority_boundary"]
-        assert boundary["independent_trust_root"] is False
-        assert (
-            boundary["malicious_host_complete_self_consistent_forgery_resistance"]
-            is False
-        )
-        assert boundary["requires_managed_authority_attempt_provenance"] is True
-        assert boundary["requires_owner_ledger_provenance"] is True
-        assert boundary["missing_provenance_effect"] == "fail_closed"
-        assert boundary["authoring_or_launch_clearance"] is False
-
-
 def test_stage_route_contract_has_one_canonical_package_source() -> None:
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     manifest_lines = {
@@ -429,54 +354,6 @@ def test_scholarskills_is_required_presence_and_callability_not_a_sixth_agent() 
         "mas-scholar-skills.reference-provider-adapters",
         "mas-scholar-skills.scientific-search-adapters",
     ]
-
-
-def test_submission_resources_are_host_or_package_provisioned_without_fallback() -> None:
-    requirements = json.loads(
-        (ROOT / "contracts/submission-resource-requirements.json").read_text(
-            encoding="utf-8"
-        )
-    )
-
-    assert requirements["missing_resource_output"] == {
-        "status": "request_only",
-        "action_id": "opl_pack_provision_submission_resource",
-    }
-    assert requirements["hosted_receipt_consumer"] == {
-        "owner": "OPL Pack",
-        "consumer": "opl_hosted_stage_action_preflight",
-        "request_action_id": "opl_pack_provision_submission_resource",
-        "receipt_surface_kind": "opl_pack_submission_resource_receipt",
-        "receipt_version": "opl-pack-submission-resource-receipt.v1",
-        "required_fields": [
-            "surface_kind",
-            "version",
-            "request_id",
-            "package_id",
-            "resource_id",
-            "exact_path",
-            "content_sha256",
-            "materialization_status",
-            "package_lifecycle_receipt_ref",
-        ],
-        "accepted_materialization_status": "materialized",
-        "consumption_policy": (
-            "validate_exact_path_and_digest_then_pass_refs_to_the_stage_attempt"
-        ),
-        "missing_or_mismatched_receipt_effect": (
-            "return_the_same_request_only_action_without_local_fallback"
-        ),
-    }
-    assert requirements["authority_boundary"] == {
-        "mas_can_download_resources": False,
-        "network_fallback_allowed": False,
-        "requires_existing_exact_path": True,
-        "mas_can_materialize_or_repair_resource": False,
-        "pack_receipt_is_medical_or_submission_verdict": False,
-        "pack_receipt_is_owner_receipt": False,
-    }
-    bundled = requirements["resources"]["frontiers_harvard_csl"]["package_path"]
-    assert (ROOT / bundled).is_file()
 
 
 def test_v2_package_tracks_skills_and_bin_without_plugins_mirror() -> None:

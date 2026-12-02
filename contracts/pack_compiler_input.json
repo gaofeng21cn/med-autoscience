@@ -258,7 +258,6 @@
     "publication_layout_policy_ref": "contracts/publication_layout_policy.json",
     "authority_functions_source_ref": "runtime/authority_functions/README.md",
     "canonical_agent_pack_root": "agent/",
-    "capability_map_source_ref": "contracts/capability_map.json",
     "executor_policy_source_ref": "opl-generated:family_stage_control_plane#/stages/0/selected_executor",
     "domain_handler_registry": "contracts/domain_handler_registry.json",
     "generated_surface_handoff_source_ref": "contracts/generated_surface_handoff.json",
@@ -282,8 +281,6 @@
     "scholarskills_page_hash_evidence_candidate_schema_ref": "external_repo:gaofeng21cn/mas-scholar-skills@2c78c639dd9179b4aa7f71646e185acb19b3acda/contracts/scholarskills-page-hash-evidence-candidate-v3.schema.json",
     "stage_quality_cycle_policy_ref": "contracts/stage_quality_cycle_policy.json",
     "stage_run_kernel_profile_ref": "contracts/stage_run_kernel_profile.json",
-    "source_closure_audit": "contracts/source_closure_audit.json",
-    "submission_resource_requirements": "contracts/submission-resource-requirements.json",
     "work_item_scope_binding_ref": "contracts/domain_descriptor.json#/work_item_scope_binding",
     "required_domain_pack_paths": [
       "contracts/artifact_iteration_efficiency_policy.json",

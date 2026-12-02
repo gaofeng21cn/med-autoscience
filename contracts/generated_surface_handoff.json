@@ -78,16 +78,6 @@
     }
   ],
   "oma_agent_evidence_handoff": {
-    "agent_lab_handoff_ref": {
-      "body_included": false,
-      "ref": "contracts/agent_lab_handoff.json",
-      "role": "domain_agent_lab_production_evidence_handoff"
-    },
-    "artifact_authority_ref": {
-      "body_included": false,
-      "ref": "contracts/artifact_locator_contract.json",
-      "role": "mas_artifact_authority_locator"
-    },
     "consumer_id": "opl-meta-agent.agent:evidence",
     "consumer_policy": {
       "oma_may_consume_refs": true,
@@ -130,16 +120,6 @@
       },
       {
         "body_included": false,
-        "ref": "contracts/agent_lab_handoff.json",
-        "role": "agent_evidence_suite_seed_surface"
-      },
-      {
-        "body_included": false,
-        "ref": "contracts/production_acceptance/mas-production-acceptance.json",
-        "role": "production_acceptance_ref_surface"
-      },
-      {
-        "body_included": false,
         "ref": "tests/test_standard_agent_boundary.py",
         "role": "standard_pack_contract_test_surface"
       },
@@ -159,11 +139,6 @@
       "body_included": false,
       "ref": "contracts/owner_receipt_contract.json",
       "role": "mas_owner_receipt_authority"
-    },
-    "production_acceptance_ref": {
-      "body_included": false,
-      "ref": "contracts/production_acceptance/mas-production-acceptance.json",
-      "role": "mas_domain_owned_production_acceptance"
     },
     "quality_authority_ref": {
       "body_included": false,

@@ -356,7 +356,7 @@
       "plan_order": 3,
       "pattern": "map external specialist gaps to eight MAS ScholarSkills modules",
       "classification": "adopt_contract",
-      "local_owner_surface": "contracts/capability_map.json",
+      "local_owner_surface": "opl-package.json",
       "target_landing": "module-routed external specialist policy",
       "landing_status": "contract_projection_landed",
       "completion_gate": "allowlist module_id values are limited to mas-scholar-skills.* active modules",

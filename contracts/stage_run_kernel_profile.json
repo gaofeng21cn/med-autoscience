@@ -479,7 +479,6 @@
   },
   "canary_scope": {
     "first_stage_spec_id": "ai_reviewer_publication_eval_rebuild",
-    "controlled_canary_evidence_ref": "contracts/stage_run_canary_evidence.json",
     "controlled_canary_evidence_scope": "controlled_fixture_not_live_domain_progress",
     "target_studies": [
       "DM002",
@@ -501,7 +500,6 @@
     ]
   },
   "controlled_canary_operator_summary_contract": {
-    "summary_ref": "contracts/stage_run_canary_evidence.json#/controlled_canary_operator_summary",
     "summary_role": "operator_read_model_summary_not_domain_truth",
     "required_sections": [
       "controlled_canary_operator_summary",

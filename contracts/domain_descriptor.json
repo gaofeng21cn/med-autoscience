@@ -112,19 +112,8 @@
         "relative_path": "artifacts/research_trajectory/snapshot.json"
       }
     ],
-    "stage_catalog": {
-      "source_kind": "agent_repo_relative_json",
-      "relative_path": "contracts/mas-paper-study-stage-pack.json",
-      "items_pointer": "/stages",
-      "field_map": {
-        "stage_id": "stage_id",
-        "display_name": "display_name",
-        "display_names": "display_names"
-      }
-    },
     "runtime": {
-      "runtime_domain_id": "medautoscience",
-      "registration_ref": "contracts/domain_route_profile.json"
+      "runtime_domain_id": "medautoscience"
     },
     "progress": {
       "deliverable_delta_aliases": [
@@ -226,18 +215,10 @@
     "hosted_action_runtime": "contracts/opl-framework/standard-agent-hosted-action-runtime-contract.json",
     "owner_answer_schema": "contracts/opl-framework/owner-answer.schema.json",
     "stage_run_kernel_profile": "contracts/stage_run_kernel_profile.json",
-    "domain_projection_profile": "contracts/domain_projection_profile.json",
-    "domain_route_profile": "contracts/domain_route_profile.json",
-    "foundry_agent_series": "contracts/foundry_agent_series.json",
-    "functional_privatization_audit": "contracts/functional_privatization_audit.json",
     "generated_surface_handoff": "contracts/generated_surface_handoff.json",
     "pack_compiler_input": "contracts/pack_compiler_input.json",
-    "private_functional_surface_policy": "contracts/private_functional_surface_policy.json",
     "qualification_work_item_provisioning_contract": "contracts/qualification_work_item_provisioning_contract.json",
     "runtime_environment_requirement_profile": "contracts/runtime_environment_requirements.json",
-    "study_lifecycle_reactivation_contract": "contracts/study_lifecycle_reactivation_contract.json",
-    "source_closure_audit": "contracts/source_closure_audit.json",
-    "submission_resource_requirements": "contracts/submission-resource-requirements.json",
     "workspace_index_schema": "contracts/schemas/v2/mas-workspace-index.schema.json",
     "work_item_scope_binding": "contracts/domain_descriptor.json#/work_item_scope_binding",
     "stage_control_plane": "opl-generated:family_stage_control_plane"
