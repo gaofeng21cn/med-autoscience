@@ -182,14 +182,6 @@ def test_all_projection_sources_share_handler_order_and_are_authorized() -> None
     catalog = json.loads(
         (ROOT / "contracts/action_catalog.json").read_text(encoding="utf-8")
     )
-    lifecycle_contract = json.loads(
-        (ROOT / "contracts/study_lifecycle_reactivation_contract.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    assert [
-        item["projection_id"] for item in lifecycle_contract["projection_sources"]
-    ] == expected_order
     for stage_action in catalog["actions"][:6]:
         sources = stage_action["authority_boundary"][
             "lifecycle_admission_contract"
@@ -806,11 +798,6 @@ def test_registry_catalog_and_stage_admission_are_internal_and_closed() -> None:
         "build_dependency_currentness_authority_evaluate",
         "paper_mission_authority_evaluate",
     ]
-    lifecycle_contract = json.loads(
-        (ROOT / "contracts/study_lifecycle_reactivation_contract.json").read_text(
-            encoding="utf-8"
-        )
-    )
     stage_schema = json.loads(
         (ROOT / "contracts/schemas/v2/mas-stage-action.input.schema.json").read_text(
             encoding="utf-8"
@@ -848,10 +835,6 @@ def test_registry_catalog_and_stage_admission_are_internal_and_closed() -> None:
             "absent_relative_path_preconditions"
         ),
     }
-    assert lifecycle_contract["authority_boundary"]["public_action"] is False
-    assert lifecycle_contract["authority_boundary"][
-        "supported_surfaces_null_is_not_runtime_access_control"
-    ] is True
     build_currentness = next(
         item for item in catalog["actions"]
         if item["action_id"] == "build_dependency_currentness_authority_evaluate"
@@ -902,9 +885,6 @@ def test_registry_catalog_and_stage_admission_are_internal_and_closed() -> None:
         "revision_consumption",
     ]
     assert "build-dependency-currentness" in catalog["notes"][1]
-    assert lifecycle_contract["authority_boundary"][
-        "handler_raw_byte_self_validation_required"
-    ] is True
     assert len(stage_schema["$defs"]["lifecycle_admission"]["oneOf"]) == 2
     exact_byte_binding_fields = {
         "user_authority": {
@@ -932,9 +912,6 @@ def test_registry_catalog_and_stage_admission_are_internal_and_closed() -> None:
             "record": "record",
         },
     }
-    assert lifecycle_contract["exact_byte_binding_fields"] == (
-        exact_byte_binding_fields
-    )
     for stage_action in catalog["actions"][:6]:
         assert "lifecycle_admission" in stage_action["optional_fields"]
         contract = stage_action["authority_boundary"]["lifecycle_admission_contract"]

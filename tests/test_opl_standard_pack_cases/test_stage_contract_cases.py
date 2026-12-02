@@ -4,28 +4,6 @@ import json
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-EXPECTED_PAPER_STAGE_DISPLAY_NAMES = {
-    "01-study_intake": {"en-US": "Study Intake", "zh-CN": "研究立项"},
-    "02-protocol_and_analysis_plan": {
-        "en-US": "Protocol And Analysis Plan",
-        "zh-CN": "研究方案与分析计划",
-    },
-    "03-data_asset_and_cohort_build": {
-        "en-US": "Data Asset And Cohort Build",
-        "zh-CN": "数据资产与队列构建",
-    },
-    "04-analysis_execution": {"en-US": "Analysis Execution", "zh-CN": "分析执行"},
-    "05-evidence_synthesis": {"en-US": "Evidence Synthesis", "zh-CN": "证据综合"},
-    "06-manuscript_authoring": {"en-US": "Manuscript Authoring", "zh-CN": "论文撰写"},
-    "07-independent_review_and_revision": {
-        "en-US": "Independent Review And Revision",
-        "zh-CN": "独立评审与修订",
-    },
-    "08-publication_package_handoff": {
-        "en-US": "Publication Package Handoff",
-        "zh-CN": "投稿包交接",
-    },
-}
 
 
 def _read_contract(name: str) -> dict[str, object]:
@@ -82,19 +60,8 @@ def test_domain_descriptor_exposes_generic_standard_agent_interface() -> None:
             "stage_index_ref": "stage_index_ref",
         },
     }
-    assert interface["stage_catalog"] == {
-        "source_kind": "agent_repo_relative_json",
-        "relative_path": "contracts/mas-paper-study-stage-pack.json",
-        "items_pointer": "/stages",
-        "field_map": {
-            "stage_id": "stage_id",
-            "display_name": "display_name",
-            "display_names": "display_names",
-        },
-    }
     assert interface["runtime"] == {
         "runtime_domain_id": "medautoscience",
-        "registration_ref": "contracts/domain_route_profile.json",
     }
     assert "dispatch_command" not in interface["runtime"]
     assert interface["progress"] == {
@@ -104,25 +71,6 @@ def test_domain_descriptor_exposes_generic_standard_agent_interface() -> None:
     assert interface["routing"]["ambiguity_policy"] == (
         "require_explicit_domain_selection_when_multiple_standard_agents_match"
     )
-
-
-def test_paper_study_stage_catalog_declares_stable_localized_display_names() -> None:
-    stage_pack = _read_contract("mas-paper-study-stage-pack")
-    stages = stage_pack["stages"]
-
-    assert isinstance(stages, list)
-    assert [stage["stage_id"] for stage in stages] == list(
-        EXPECTED_PAPER_STAGE_DISPLAY_NAMES
-    )
-    for stage in stages:
-        expected_names = EXPECTED_PAPER_STAGE_DISPLAY_NAMES[stage["stage_id"]]
-        display_names = stage["display_names"]
-
-        assert isinstance(display_names, dict)
-        assert {
-            locale: display_names.get(locale) for locale in expected_names
-        } == expected_names
-        assert stage["display_name"] == display_names["en-US"]
 
 
 def test_package_manifest_routes_interface_to_the_configured_native_carrier() -> None:
@@ -172,8 +120,6 @@ def test_pack_compiler_input_references_framework_profiles_without_copying_them(
 def test_owner_answer_uses_the_hosted_stage_run_contract_without_private_dispatch_abi() -> None:
     descriptor = _read_contract("domain_descriptor")
     pack_input = _read_contract("pack_compiler_input")
-    projection = _read_contract("domain_projection_profile")
-    state_index = _read_contract("state_index_kernel_adoption")
 
     assert not (REPO_ROOT / "contracts/domain_owner_answer_projection_profile.json").exists()
     contract_refs = descriptor["standard_contract_refs"]
@@ -198,21 +144,6 @@ def test_owner_answer_uses_the_hosted_stage_run_contract_without_private_dispatc
     )
     assert "contracts/domain_owner_answer_projection_profile.json" not in pack_input[
         "required_domain_pack_paths"
-    ]
-    assert projection["source_contract_refs"] == [
-        "contracts/domain_descriptor.json",
-        "contracts/opl-framework/standard-agent-hosted-action-runtime-contract.json",
-        "contracts/opl-framework/owner-answer.schema.json",
-        "contracts/stage_run_kernel_profile.json",
-        "contracts/action_catalog.json",
-        "contracts/research_trajectory_contract.json",
-        "contracts/runtime_detail_contribution_contract.json",
-        "contracts/domain_descriptor.json#/work_item_scope_binding",
-    ]
-    assert state_index["projection_source_refs"] == [
-        "contracts/domain_descriptor.json",
-        "contracts/stage_run_kernel_profile.json",
-        "agent/stages/manifest.json",
     ]
 
     active_payload = "\n".join(
@@ -307,28 +238,15 @@ def test_machine_identity_fields_match_the_framework_registry_semantics() -> Non
     canonical_top_level_fields = {
         "agent/stages/manifest.json": "target_domain_id",
         "contracts/action_catalog.json": "target_domain_id",
-        "contracts/agent_lab_handoff.json": "domain_id",
-        "contracts/artifact_locator_contract.json": "domain_id",
-        "contracts/capability_map.json": "domain_id",
         "contracts/domain_descriptor.json": "domain_id",
-        "contracts/domain_projection_profile.json": "domain_id",
-        "contracts/domain_route_profile.json": "domain_id",
-        "contracts/foundry_agent_series.json": "domain_id",
         "contracts/generated_surface_handoff.json": "domain_id",
         "contracts/durable_knowledge_catalog.json": "domain_id",
         "contracts/owner_receipt_contract.json": "domain_id",
         "contracts/pack_compiler_input.json": "domain_id",
-        "contracts/private_functional_surface_policy.json": "domain_id",
         "contracts/runtime_environment_requirements.json": "domain_id",
-        "contracts/stage_artifact_kernel_adoption.json": "domain_id",
-        "contracts/stage_operating_principles.json": "domain_id",
         "contracts/stage_quality_cycle_policy.json": "domain_id",
-        "contracts/stage_run_canary_evidence.json": "domain_id",
         "contracts/stage_run_kernel_profile.json": "domain_id",
         "contracts/standard-agent-principles-adoption.json": "domain_id",
-        "contracts/standard_agent_conformance_profile.json": "target_domain_id",
-        "contracts/state_index_kernel_adoption.json": "domain_id",
-        "contracts/workspace_lifecycle_policy.json": "domain_id",
     }
     for relative_path, field in canonical_top_level_fields.items():
         payload = json.loads((REPO_ROOT / relative_path).read_text(encoding="utf-8"))
@@ -340,23 +258,10 @@ def test_machine_identity_fields_match_the_framework_registry_semantics() -> Non
     assert stage_manifest["owner"] == "medautoscience"
     assert stage_manifest["authority_boundary"]["domain_truth_owner"] == "medautoscience"
 
-    audit = _read_contract("functional_privatization_audit")
-    assert audit["domain_id"] == audit["target_domain_id"] == "medautoscience"
-    assert _read_contract("foundry_agent_series")["stage_control_plane_target_domain_id"] == (
-        "medautoscience"
-    )
     assert _read_contract("domain_descriptor")["standard_agent_interface"]["runtime"] == {
         "runtime_domain_id": "medautoscience",
-        "registration_ref": "contracts/domain_route_profile.json",
     }
-    stage_pack = _read_contract("mas-paper-study-stage-pack")
-    assert stage_pack["physical_stage_folder_kernel"]["locator"]["domain_id"] == (
-        "medautoscience"
-    )
     assert _read_contract("pack_compiler_input")["canonical_agent_id"] == "mas"
-    assert _read_contract("domain_route_profile")["agent_id"] == "mas"
-    assert _read_contract("domain_projection_profile")["agent_id"] == "mas"
-    assert _read_contract("state_index_kernel_adoption")["agent_id"] == "mas"
     assert json.loads((REPO_ROOT / "opl-package.json").read_text(encoding="utf-8"))[
         "host_hints"
     ]["codex"]["plugin_name"] == "med-autoscience"

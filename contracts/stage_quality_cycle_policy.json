@@ -69,7 +69,6 @@
     },
     "integrity_separation": {
       "release_integrity_allowed_only_for": "mas_software_package_release_set",
-      "release_set_ref": "contracts/mas_validator_release_set_receipt.json",
       "release_integrity_can_replace_epistemic_review": false,
       "epistemic_review_can_replace_release_integrity": false,
       "manuscript_analysis_reference_and_submission_package_use_release_integrity": false

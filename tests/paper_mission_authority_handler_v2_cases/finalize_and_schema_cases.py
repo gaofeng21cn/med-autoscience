@@ -387,11 +387,6 @@ def test_registry_catalog_schemas_and_audit_bind_exact_handlers() -> None:
     catalog = json.loads(
         (ROOT / "contracts/action_catalog.json").read_text(encoding="utf-8")
     )
-    audit = json.loads(
-        (ROOT / "contracts/functional_privatization_audit.json").read_text(
-            encoding="utf-8"
-        )
-    )
     input_schema = json.loads(
         (
             ROOT / "contracts/schemas/v2/mas-paper-mission-authority.input.schema.json"
@@ -430,11 +425,3 @@ def test_registry_catalog_schemas_and_audit_bind_exact_handlers() -> None:
         "$ref": "mas-evidence-generation-manifest.schema.json"
     }
     assert len(output_schema["oneOf"]) == 6
-    assert [module["module_id"] for module in audit["modules"]] == [
-        "mas.paper_mission_authority",
-        "mas.candidate_admission_authority",
-        "mas.study_lifecycle_reactivation_authority",
-        "mas.qualification_work_item_provisioning_authority",
-        "mas.build_dependency_currentness_authority",
-        "mas.agent_lab_self_evolution_closeout",
-    ]

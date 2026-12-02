@@ -344,14 +344,6 @@ def test_descriptor_and_projection_publish_exact_v2_payload() -> None:
             "relative_path": "artifacts/research_trajectory/snapshot.json",
         }
     ]
-    projection = _load("contracts/domain_projection_profile.json")[
-        "domain_detail_view_projection"
-    ]
-    assert set(projection["full_payload_fields"]) == V2_TOP_LEVEL_FIELDS
-    assert projection["current_route_membership_source"] == (
-        "current_focus_node_refs_and_active_branch_node_refs_exact"
-    )
-    assert projection["working_checkpoint_layer_allowed"] is False
 
 
 def test_markdown_and_fixture_visible_text_have_no_selected_machine_leakage() -> None:

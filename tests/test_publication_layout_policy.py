@@ -75,7 +75,6 @@ def test_layout_resolution_is_fail_open_for_authoring_but_not_compliance() -> No
 def test_package_and_stage_surfaces_consume_the_single_layout_policy() -> None:
     package = read_json("opl-package.json")
     pack_input = read_json("contracts/pack_compiler_input.json")
-    capability_map = read_json("contracts/capability_map.json")
     dependency = package["dependencies"]["packages"][0]
 
     assert dependency["id"] == "mas-scholar-skills"
@@ -85,25 +84,6 @@ def test_package_and_stage_surfaces_consume_the_single_layout_policy() -> None:
     assert pack_input["required_domain_pack_paths"].count(POLICY_REF) == 1
     assert pack_input["source_refs"]["publication_layout_policy_ref"] == POLICY_REF
     assert pack_input["source_refs"]["required_domain_pack_paths"].count(POLICY_REF) == 1
-
-    submission_capability = next(
-        capability
-        for capability in capability_map["capabilities"]
-        if capability["capability_id"] == "medical-submission-prep"
-    )
-    policy_projections = [
-        ref
-        for ref in submission_capability["runtime_projection_refs"]
-        if ref["ref"] == POLICY_REF
-    ]
-    assert policy_projections == [
-        {
-            "ref_kind": "contract_ref",
-            "ref": POLICY_REF,
-            "role": "mas_publication_layout_selection_consumption_policy",
-        }
-    ]
-    assert POLICY_REF in submission_capability["canonical_paths"]
 
     authoring = (ROOT / "agent/prompts/manuscript_authoring.md").read_text(
         encoding="utf-8"

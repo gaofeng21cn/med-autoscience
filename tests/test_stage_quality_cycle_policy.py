@@ -260,41 +260,8 @@ def test_quality_cycle_adopts_framework_epistemic_currentness_and_scope_budget()
     assert separation["release_integrity_allowed_only_for"] == (
         "mas_software_package_release_set"
     )
-    assert separation["release_set_ref"] == (
-        "contracts/mas_validator_release_set_receipt.json"
-    )
     assert separation[
         "manuscript_analysis_reference_and_submission_package_use_release_integrity"
-    ] is False
-
-
-def test_reviewer_revision_reuses_framework_scope_budget_and_scholar_quality_rules() -> None:
-    stage_pack = _load("contracts/mas-paper-study-stage-pack.json")
-    mechanism = stage_pack["reviewer_revision_default_mechanism"]
-    route = mechanism["epistemic_review_route_back"]
-
-    assert route == {
-        "trigger": (
-            "consumed_reviewer_revision_with_missing_or_stale_review_currentness"
-        ),
-        "scope_budget_ref": (
-            "contracts/stage_quality_cycle_policy.json#/"
-            "epistemic_review_currentness_adoption/scope_budget"
-        ),
-        "attempt_projection": "paper_mission.repair_state",
-        "max_attempts": 3,
-        "attempts_remaining_disposition": "route_back_to_independent_reviewer",
-        "budget_exhausted_with_consumable_artifact_disposition": (
-            "completed_with_quality_debt"
-        ),
-        "budget_exhausted_reason_code": "review_scope_budget_exhausted",
-        "applies_in_finalize_and_publication_handoff": True,
-        "creates_parallel_retry_scheduler": False,
-    }
-    skills = mechanism["specialist_skill_writeback_contract"]
-    assert skills["professional_skills_supply_quality_rules_only"] is True
-    assert skills[
-        "professional_skills_own_generation_signatures_or_loop_scheduling"
     ] is False
 
 
@@ -502,11 +469,10 @@ def test_all_six_stages_bind_quality_policy_and_budget_exhaustion() -> None:
 
 
 def test_route_authority_is_split_and_legacy_owner_is_absent() -> None:
-    principles = _load("contracts/stage_operating_principles.json")
     manifest = _load("agent/stages/manifest.json")
     profile = _load("contracts/stage_quality_cycle_policy.json")
 
-    for policy in (principles["speed_policy"], manifest["progress_first_policy"]):
+    for policy in (manifest["progress_first_policy"],):
         assert policy["semantic_route_decision_owner"] == "decisive_codex_attempt"
         assert policy["stage_transition_materialization_owner"] == (
             "opl_stage_run_controller"

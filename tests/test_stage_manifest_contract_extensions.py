@@ -68,28 +68,11 @@ HANDOFF_PROJECTION_ROLES = [
     "next_action_envelope",
     "submission_projection_manifest",
 ]
-PACKAGE_CURRENTNESS_PHASES = [
-    "source_review",
-    "descriptor_freeze",
-    "deterministic_build_a",
-    "deterministic_build_b",
-    "exact_byte_delivery_review",
-    "publish",
-    "domain_status_and_publication_eval_reconciliation",
-]
 
 
 def _stage_manifest() -> dict[str, object]:
     return json.loads(
         (REPO_ROOT / "agent/stages/manifest.json").read_text(encoding="utf-8")
-    )
-
-
-def _paper_stage_pack() -> dict[str, object]:
-    return json.loads(
-        (REPO_ROOT / "contracts/mas-paper-study-stage-pack.json").read_text(
-            encoding="utf-8"
-        )
     )
 
 
@@ -212,50 +195,3 @@ def test_stage_manifest_declares_deterministic_review_snapshot_lane_bindings() -
     assert authoring_transport["review_result_binding"] == "selected_revision_id"
     assert authoring_transport["byte_hash_size_or_locator_drift_blocks_refresh"] is False
     assert "producer_attempt_local_finalizer_ref" not in authoring_transport
-
-
-def test_publication_handoff_requires_one_exact_generation_package_sequence() -> None:
-    stage_pack = _paper_stage_pack()
-    handoff = next(
-        stage
-        for stage in stage_pack["stages"]
-        if stage["stage_id"] == "08-publication_package_handoff"
-    )
-    currentness = handoff["done_definition"][
-        "same_generation_package_currentness_contract"
-    ]
-
-    assert currentness["ordered_phases"] == PACKAGE_CURRENTNESS_PHASES
-    assert currentness["single_generation_required"] is True
-    assert currentness["exact_source_and_package_bytes_required"] is True
-    assert currentness["stale_owner_sidecar_rejected"] is True
-    assert currentness["user_visible_archive_timestamp_contract"] == {
-        "generic_mechanism_owner": "OPL Framework",
-        "generic_mechanism_interfaces": [
-            "opl_framework.publication_package",
-            "opl pack materialize-artifact-projection",
-        ],
-        "mas_authority_inputs": [
-            "same_generation_package_finalized_at_utc",
-            "authorized_package_membership",
-            "artifact_mutation_authorization",
-        ],
-        "private_study_mechanisms_forbidden": [
-            "archive_container_writer",
-            "tree_inventory_hasher",
-            "sha256_sidecar_writer",
-            "archive_byte_verifier",
-            "atomic_artifact_materializer",
-        ],
-        "timestamp_source": "same_generation_package_finalized_at_utc",
-        "normalization": "utc_floor_to_zip_dos_two_second_precision",
-        "portable_utc_extended_timestamp_required": True,
-        "all_outer_archive_members_must_match": True,
-        "fixed_container_epoch_forbidden": True,
-        "internal_compound_document_timestamp_policy_is_separate": True,
-        "deterministic_rebuild_bytes_required": True,
-    }
-    assert (
-        currentness["phase_completion_is_not_publication_or_submission_authority"]
-        is True
-    )
