@@ -791,7 +791,6 @@ def test_registry_catalog_and_stage_admission_are_internal_and_closed() -> None:
         "manuscript_authoring",
         "review_and_quality_gate",
         "finalize_and_publication_handoff",
-        "qualification_work_item_provisioning_authority_evaluate",
         "study_initialization_authority_evaluate",
         "study_lifecycle_reactivation_authority_evaluate",
         "candidate_admission_authority_evaluate",
