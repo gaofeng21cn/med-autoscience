@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/branding/medautoscience-logo.png" alt="Med Auto Science logo" width="132" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-logo-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-logo.png" />
+    <img src="assets/branding/medautoscience-logo.png" alt="Med Auto Science logo" width="132" />
+  </picture>
 </p>
 
 <p align="center"><a href="./README.md">English</a> | <strong>中文</strong></p>
