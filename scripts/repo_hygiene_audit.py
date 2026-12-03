@@ -72,10 +72,7 @@ EXPECTED_STANDARD_AGENT_SOURCE_FILES = frozenset(
         "src/med_autoscience/authority_handlers/_record_validation.py",
         "src/med_autoscience/authority_handlers/build_dependency_currentness.py",
         "src/med_autoscience/authority_handlers/candidate_admission.py",
-        "src/med_autoscience/authority_handlers/foundry_owner_gate.py",
         "src/med_autoscience/authority_handlers/paper_mission.py",
-        "src/med_autoscience/authority_handlers/qualification_work_item_provisioning.py",
-        "src/med_autoscience/authority_handlers/self_evolution_closeout.py",
         "src/med_autoscience/authority_handlers/study_initialization.py",
         "src/med_autoscience/authority_handlers/study_lifecycle_reactivation.py",
         "src/med_autoscience/authority_handlers/_stage_attempt_review_snapshot.py",
@@ -85,11 +82,6 @@ EXPECTED_STANDARD_AGENT_SOURCE_FILES = frozenset(
 )
 EXPECTED_STANDARD_AGENT_INTERNAL_SOURCE_FILES = frozenset(
     {
-        "src/med_autoscience/authority_handlers/qualification_provisioning/__init__.py",
-        "src/med_autoscience/authority_handlers/qualification_provisioning/values.py",
-        "src/med_autoscience/authority_handlers/qualification_provisioning/request.py",
-        "src/med_autoscience/authority_handlers/qualification_provisioning/records.py",
-        "src/med_autoscience/authority_handlers/qualification_provisioning/result.py",
         "src/med_autoscience/authority_handlers/generation_manifest/__init__.py",
         "src/med_autoscience/authority_handlers/generation_manifest/constants.py",
         "src/med_autoscience/authority_handlers/generation_manifest/currentness.py",
@@ -136,13 +128,11 @@ EXPECTED_STANDARD_AGENT_INTERNAL_SOURCE_FILES = frozenset(
         "src/med_autoscience/authority_handlers/study_lifecycle/request.py",
         "src/med_autoscience/authority_handlers/study_lifecycle/result.py",
         "src/med_autoscience/authority_handlers/_opl_helpers/__init__.py",
-        "src/med_autoscience/authority_handlers/_opl_helpers/agent_lab_closeout.py",
         "src/med_autoscience/authority_handlers/_opl_helpers/artifact_inspection.py",
         "src/med_autoscience/authority_handlers/_opl_helpers/capability_binding.py",
         "src/med_autoscience/authority_handlers/_opl_helpers/cas_materialization.py",
         "src/med_autoscience/authority_handlers/_opl_helpers/epistemic_review_scope.py",
         "src/med_autoscience/authority_handlers/_opl_helpers/exact_refs.py",
-        "src/med_autoscience/authority_handlers/_opl_helpers/foundry_owner_gate.py",
         "src/med_autoscience/authority_handlers/_opl_helpers/stage_attempt_snapshot.py",
     }
 )

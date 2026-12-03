@@ -333,19 +333,6 @@ def test_stage_output_rejects_retired_trajectory_control_field() -> None:
     assert list(validator.iter_errors(result))
 
 
-def test_descriptor_and_projection_publish_exact_v2_payload() -> None:
-    descriptor = _load("contracts/domain_descriptor.json")
-    assert descriptor["standard_agent_interface"]["domain_detail_views"] == [
-        {
-            "view_id": "scientific-reasoning",
-            "view_kind": "scientific_reasoning_map",
-            "schema_version": "scientific-reasoning-map.v2",
-            "source_kind": "work_item_relative_json",
-            "relative_path": "artifacts/research_trajectory/snapshot.json",
-        }
-    ]
-
-
 def test_markdown_and_fixture_visible_text_have_no_selected_machine_leakage() -> None:
     contract = _load("contracts/research_trajectory_contract.json")
     snapshot = _fixture()["snapshot"]

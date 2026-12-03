@@ -16,9 +16,6 @@ dependencies = [
   "pydantic>=2.10,<3",
 ]
 
-[project.scripts]
-mas-foundry-owner-gate = "med_autoscience.authority_handlers.foundry_owner_gate:main"
-
 [dependency-groups]
 dev = [
   "pytest>=9.0.3",

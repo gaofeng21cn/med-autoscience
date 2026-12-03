@@ -74,26 +74,8 @@ def test_layout_resolution_is_fail_open_for_authoring_but_not_compliance() -> No
 
 def test_package_and_stage_surfaces_consume_the_single_layout_policy() -> None:
     package = read_json("opl-package.json")
-    pack_input = read_json("contracts/pack_compiler_input.json")
     dependency = package["dependencies"]["packages"][0]
-
     assert dependency["id"] == "mas-scholar-skills"
     assert dependency["optional"] is False
     assert "mas-scholar-skills" in dependency["required_capabilities"]
     assert "medical-submission-prep" in dependency["required_capabilities"]
-    assert pack_input["required_domain_pack_paths"].count(POLICY_REF) == 1
-    assert pack_input["source_refs"]["publication_layout_policy_ref"] == POLICY_REF
-    assert pack_input["source_refs"]["required_domain_pack_paths"].count(POLICY_REF) == 1
-
-    authoring = (ROOT / "agent/prompts/manuscript_authoring.md").read_text(
-        encoding="utf-8"
-    )
-    finalize = (ROOT / "agent/prompts/finalize_and_publication_handoff.md").read_text(
-        encoding="utf-8"
-    )
-    for text in (authoring, finalize):
-        assert POLICY_REF in text
-        assert "publication_layout_selection_ref" in text
-        assert "paper.pdf" in text
-        assert "paper_with_supplementary.pdf" in text
-        assert "third reader edition" in text

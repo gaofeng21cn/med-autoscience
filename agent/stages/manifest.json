@@ -3,8 +3,6 @@
   "version": "opl-standard-agent-declarative-stage-manifest.v1",
   "target_domain_id": "medautoscience",
   "owner": "medautoscience",
-  "quality_governance_profile_ref": "contracts/opl-framework/official-knowledge-deliverable-quality-profile.json",
-  "meta_review_policy_ref": "contracts/stage_quality_cycle_policy.json#/meta_review_policy",
   "progress_first_policy": {
     "semantic_route_decision_owner": "decisive_codex_attempt",
     "stage_transition_materialization_owner": "opl_stage_run_controller",
@@ -37,7 +35,6 @@
     {
       "stage_id": "direction_and_route_selection",
       "stage_kind": "planning",
-      "stage_quality_cycle_policy_ref": "contracts/stage_quality_cycle_policy.json#/stage_policies/direction_and_route_selection",
       "title": "Direction and route selection",
       "display_names": {
         "en-US": "Direction and route selection",
@@ -444,7 +441,6 @@
     {
       "stage_id": "baseline_and_evidence_setup",
       "stage_kind": "source_preparation",
-      "stage_quality_cycle_policy_ref": "contracts/stage_quality_cycle_policy.json#/stage_policies/baseline_and_evidence_setup",
       "title": "Baseline and evidence setup",
       "display_names": {
         "en-US": "Baseline and evidence setup",
@@ -845,7 +841,6 @@
     {
       "stage_id": "bounded_analysis_campaign",
       "stage_kind": "domain_specific",
-      "stage_quality_cycle_policy_ref": "contracts/stage_quality_cycle_policy.json#/stage_policies/bounded_analysis_campaign",
       "title": "Bounded analysis campaign",
       "display_names": {
         "en-US": "Bounded analysis campaign",
@@ -1259,7 +1254,6 @@
     {
       "stage_id": "manuscript_authoring",
       "stage_kind": "creation",
-      "stage_quality_cycle_policy_ref": "contracts/stage_quality_cycle_policy.json#/stage_policies/manuscript_authoring",
       "title": "Manuscript authoring",
       "display_names": {
         "en-US": "Manuscript authoring",
@@ -1851,7 +1845,6 @@
       "stage_id": "review_and_quality_gate",
       "stage_kind": "review",
       "stage_role": "cross_stage_meta_review",
-      "stage_quality_cycle_policy_ref": "contracts/stage_quality_cycle_policy.json#/stage_policies/review_and_quality_gate",
       "title": "Review and quality gate",
       "display_names": {
         "en-US": "Review and quality gate",
@@ -2469,7 +2462,6 @@
         "issues_quality_export_publication_or_ready_claim": false,
         "downstream_owner_retains_acceptance": true
       },
-      "stage_quality_cycle_policy_ref": "contracts/stage_quality_cycle_policy.json#/stage_policies/finalize_and_publication_handoff",
       "title": "Finalize and publication handoff",
       "display_names": {
         "en-US": "Finalize and publication handoff",

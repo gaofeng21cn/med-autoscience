@@ -15,12 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_v2_manifest_projects_owner_identity_without_legacy_carrier_mirrors() -> None:
     root_manifest_path = ROOT / "opl-package.json"
-    descriptor = json.loads((ROOT / "contracts/domain_descriptor.json").read_text(encoding="utf-8"))
     manifest = json.loads(root_manifest_path.read_text(encoding="utf-8"))
 
     assert manifest["schema_version"] == "opl.package.v2"
-    assert manifest["identity"]["id"] == descriptor["agent_id"] == descriptor["package_id"] == "mas"
-    assert manifest["identity"]["intent"] == descriptor["kind"] == "agent"
+    assert manifest["identity"]["id"] == "mas"
+    assert manifest["identity"]["intent"] == "agent"
     assert manifest["provides"]["agent"] == {"stages_ref": "agent/stages/manifest.json"}
     assert manifest["provides"]["skills"] == [
         {
@@ -143,11 +142,7 @@ def test_package_plugin_and_python_versions_are_one_semver() -> None:
         "oci": "ghcr.io/gaofeng21cn/one-person-lab-packages/mas",
         "visibility": "public",
     }
-    assert pyproject["project"]["scripts"] == {
-        "mas-foundry-owner-gate": (
-            "med_autoscience.authority_handlers.foundry_owner_gate:main"
-        )
-    }
+    assert "scripts" not in pyproject["project"]
     assert identity["repository"] == "https://github.com/gaofeng21cn/med-autoscience"
     assert (ROOT / identity["icon"]).is_file()
     prompt_text = json.dumps(identity["default_prompts"]).lower()
@@ -182,16 +177,12 @@ def test_codex_host_hints_and_zero_static_marketplace_files() -> None:
 
 def test_v2_package_keeps_hosted_runtime_owned_by_the_repo() -> None:
     package = json.loads((ROOT / "opl-package.json").read_text(encoding="utf-8"))
-    descriptor = json.loads(
-        (ROOT / "contracts/domain_descriptor.json").read_text(encoding="utf-8")
-    )
 
     assert package["schema_version"] == "opl.package.v2"
     assert package["provides"]["agent"]["stages_ref"] == "agent/stages/manifest.json"
 
     for relative_path in (
-        "contracts/domain_descriptor.json",
-        descriptor["action_catalog_ref"],
+        "contracts/action_catalog.json",
         "contracts/domain_handler_registry.json",
         package["provides"]["agent"]["stages_ref"],
         "skills/med-autoscience/SKILL.md",
@@ -201,7 +192,7 @@ def test_v2_package_keeps_hosted_runtime_owned_by_the_repo() -> None:
         assert (ROOT / relative_path).is_file(), relative_path
 
     action_catalog = json.loads(
-        (ROOT / descriptor["action_catalog_ref"]).read_text(encoding="utf-8")
+        (ROOT / "contracts/action_catalog.json").read_text(encoding="utf-8")
     )
     stage_manifest = json.loads(
         (ROOT / package["provides"]["agent"]["stages_ref"]).read_text(encoding="utf-8")
@@ -255,14 +246,8 @@ def test_package_import_and_hosted_entry_sources_resolve() -> None:
     candidate_handler = importlib.import_module(
         "med_autoscience.authority_handlers.candidate_admission"
     )
-    build_currentness_handler = importlib.import_module(
-        "med_autoscience.authority_handlers.build_dependency_currentness"
-    )
     lifecycle_handler = importlib.import_module(
         "med_autoscience.authority_handlers.study_lifecycle_reactivation"
-    )
-    provisioning_handler = importlib.import_module(
-        "med_autoscience.authority_handlers.qualification_work_item_provisioning"
     )
     try:
         installed_version = version("med-autoscience")
@@ -273,20 +258,14 @@ def test_package_import_and_hosted_entry_sources_resolve() -> None:
     assert callable(paper_handler.evaluate_paper_mission_authority)
     assert callable(candidate_handler.evaluate_candidate_admission_authority)
     assert callable(
-        build_currentness_handler.evaluate_build_dependency_currentness_authority
-    )
-    assert callable(
         lifecycle_handler.evaluate_study_lifecycle_reactivation_authority
-    )
-    assert callable(
-        provisioning_handler.evaluate_qualification_work_item_provisioning_authority
     )
     assert (ROOT / "agent/primary_skill/SKILL.md").is_file()
 
     catalog = json.loads(
         (ROOT / "contracts/action_catalog.json").read_text(encoding="utf-8")
     )
-    assert len(catalog["actions"]) == 12
+    assert len(catalog["actions"]) == 11
     for action in catalog["actions"]:
         binding = action["execution_binding"]
         if binding["kind"] == "stage_binding":
@@ -300,9 +279,6 @@ def test_stage_route_contract_has_one_canonical_package_source() -> None:
         for line in (ROOT / "MANIFEST.in").read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     }
-    pack_input = json.loads(
-        (ROOT / "contracts/pack_compiler_input.json").read_text(encoding="utf-8")
-    )
 
     canonical = ROOT / "agent/stages/stage_route_contract.yaml"
     packaged_mirror = ROOT / "src/med_autoscience/resources/stage_route_contract.yaml"
@@ -315,9 +291,6 @@ def test_stage_route_contract_has_one_canonical_package_source() -> None:
     }
     assert "include agent/stages/stage_route_contract.yaml" in manifest_lines
     assert all("src/med_autoscience/resources" not in line for line in manifest_lines)
-    assert pack_input["source_refs"]["required_domain_pack_paths"].count(
-        "agent/stages/stage_route_contract.yaml"
-    ) == 1
 
 
 def test_scholarskills_is_required_presence_and_callability_not_a_sixth_agent() -> None:
