@@ -783,7 +783,7 @@ def test_registry_catalog_and_stage_admission_are_internal_and_closed() -> None:
     catalog = json.loads(
         (ROOT / "contracts/action_catalog.json").read_text(encoding="utf-8")
     )
-    assert len(catalog["actions"]) == 12
+    assert len(catalog["actions"]) == 11
     assert [item["action_id"] for item in catalog["actions"]] == [
         "direction_and_route_selection",
         "baseline_and_evidence_setup",
