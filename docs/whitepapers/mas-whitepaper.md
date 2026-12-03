@@ -6,7 +6,7 @@
 
 发布日期：2026-07-13
 
-最近修订：2026-11-09
+最近修订：2026-12-03
 
 适用对象：希望理解 Med Auto Science 如何帮助医学研究团队推进真实课题，以及为什么 MAS 的设计适合长期科研任务的医生、PI、研究者、合作者、早期采用者和技术决策者。
 
@@ -209,7 +209,7 @@ MAS 负责需要专业裁决的医学判断：研究与数据边界、独立审�
 
 ## 与 One Person Lab 的关系
 
-Med Auto Science 是 One Person Lab 系列中的医学研究 Foundry Agent。这条边界让每一层只负责自己最擅长的事：
+Med Auto Science 是 One Person Lab 系列中的医学研究 Foundry Agent，以标准的 `opl.package.v2` 单清单能力包交付（保留必需的 Scholar Skills 模块，通过轻量化 `opl_client` 与单源 Codex 插件载体接入，并采用轻量化论文任务时效校验）。推荐通过 OPL App 启用，由 OPL Framework（`opld` 与 Runway）承接通用运行底座。这条边界让每一层只负责自己最擅长的事：
 
 ```text
 用户的医学研究目标
