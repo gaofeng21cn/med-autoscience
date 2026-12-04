@@ -100,3 +100,9 @@ writeback path to the original body; a concurrent edit requires reconciliation.
 Private content is not automatically promoted into the Agent package. OPL
 owns binding, version checks, snapshots and mechanical application of accepted
 changes; MAS and knowledge owners retain semantic acceptance.
+
+## Elastic Execution Tracks & Open Context (v2.1)
+
+- **Express Section Draft Track (`express_section_draft`)**: When the user asks to draft or polish specific sections from existing tables/results, run `manuscript_authoring` -> `review_and_quality_gate` directly using `docs/exemplars/manuscript_golden_exemplars.md` and inline numeric verification without ceremonial upstream blockers.
+- **Full Research Campaign Track (`full_research_campaign`)**: Run all 6 stages sequentially from `direction_and_route_selection` through `finalize_and_publication_handoff`.
+- **Zero-Coupling Open Inputs**: Works standalone in OPL App or any Agent CLI over plain workspace files (`*.csv`, `*.json`, `*.bib`, optional `context/*.md`), with opportunistic enrichment when `mas-scholar-skills` and authorized knowledge snapshots are present.

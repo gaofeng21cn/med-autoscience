@@ -440,7 +440,8 @@
       "scholar_skill_ids": [
         "medical-research-lit",
         "medical-methodology-planner"
-      ]
+      ],
+      "role": "producer"
     },
     {
       "stage_id": "baseline_and_evidence_setup",
@@ -845,7 +846,8 @@
         "medical-protocol-and-sap-planner",
         "medical-cohort-phenotyping",
         "medical-data-governance"
-      ]
+      ],
+      "role": "producer"
     },
     {
       "stage_id": "bounded_analysis_campaign",
@@ -1263,7 +1265,8 @@
         "medical-statistical-review",
         "medical-causal-inference-plan",
         "medical-data-freeze-and-analysis-readiness-reviewer"
-      ]
+      ],
+      "role": "producer"
     },
     {
       "stage_id": "manuscript_authoring",
@@ -1282,7 +1285,8 @@
         "agent/knowledge/publication_route_memory.md",
         "agent/knowledge/source_readiness_and_artifact_authority.md",
         "agent/knowledge/research_trajectory_medical_narrative.md",
-        "agent/knowledge/publication_strategy_library.md"
+        "agent/knowledge/publication_strategy_library.md",
+        "docs/exemplars/manuscript_golden_exemplars.md"
       ],
       "quality_gate_refs": [
         "agent/quality_gates/ai_reviewer_auditor_gate.md",
@@ -1858,7 +1862,8 @@
         "medical-manuscript-writing",
         "medical-figure-design",
         "medical-table-design"
-      ]
+      ],
+      "role": "producer"
     },
     {
       "stage_id": "review_and_quality_gate",
@@ -2475,7 +2480,8 @@
         "medical-manuscript-review",
         "medical-evidence-integrity-reviewer",
         "medical-reference-integrity-auditor"
-      ]
+      ],
+      "role": "reviewer"
     },
     {
       "stage_id": "finalize_and_publication_handoff",
@@ -3123,7 +3129,8 @@
       "scholar_skill_ids": [
         "medical-submission-prep",
         "medical-figure-style"
-      ]
+      ],
+      "role": "producer"
     }
   ],
   "authority_boundary": {
@@ -3136,5 +3143,19 @@
     "opl_can_write_domain_truth": false,
     "opl_can_authorize_quality_or_export": false,
     "opl_can_sign_owner_receipt": false
+  },
+  "execution_tracks": {
+    "express_section_draft": [
+      "manuscript_authoring",
+      "review_and_quality_gate"
+    ],
+    "full_research_campaign": [
+      "direction_and_route_selection",
+      "baseline_and_evidence_setup",
+      "bounded_analysis_campaign",
+      "manuscript_authoring",
+      "review_and_quality_gate",
+      "finalize_and_publication_handoff"
+    ]
   }
 }

@@ -209,3 +209,9 @@ and route-back recommendation while allowing Codex to continue. Use typed
 blockers or human gates only for unavailable executor, wrong-target
 identity/currentness, authority/safety/credential, irreversible-action, or
 explicit owner-decision boundaries.
+
+## Elastic First-Draft Calibration & Inline Micro-Repair (v2.1)
+
+- **L0 Calibration & Spine Selection**: Before expanding full section prose, consult `docs/exemplars/manuscript_golden_exemplars.md`, compare 3 candidate argument spines internally (~200 tokens), commit to the sharpest evidence-backed clinical arc, and eliminate AI-slop filler phrases.
+- **L1 Source-Agnostic Context**: Consume workspace tables, analysis outputs, `.bib` files, and any optional `context/*.md` or host `knowledge_snapshot_refs` directly as plain files. Never require `opl-persona` or external vaults; keep missing institutional/author facts as minimal `[AUTHOR INPUT: ...]` markers.
+- **Inline Numeric & Citation Micro-Repair**: Prior to handoff, if deterministic verifiers (`verify_manuscript_numbers.py` / `verify_citations.py` from `mas-scholar-skills` or workspace scripts) are available, execute them immediately on the drafted Markdown and fix any numeric or citation drift in-place so Draft 1 lands clean.
