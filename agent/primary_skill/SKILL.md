@@ -61,9 +61,7 @@ Choose the earliest unresolved owning Stage action from the installed OPL-genera
 - `contracts/action_catalog.json`
 - `agent/stages/manifest.json`
 - `contracts/artifact_iteration_efficiency_policy.json`
-- `contracts/stage_quality_cycle_policy.json`
 - `contracts/runtime_environment_requirements.json`
-- `contracts/owner_receipt_contract.json`
 - `contracts/domain_handler_registry.json`
 
 ## Durable Knowledge And Workspace Memory
@@ -76,7 +74,7 @@ producer, reviewer and repair roles. Cite consumed knowledge IDs, scopes,
 content kinds and digests; do not re-read mutable bodies between roles.
 
 Product methods live in `agent/knowledge/`, indexed by
-`contracts/durable_knowledge_catalog.json`. Owner/team policies, disease-topic
+`agent/stages/manifest.json`. Owner/team policies, disease-topic
 lessons and Study decisions retain one canonical body in their authorized
 Obsidian, Markdown or project source. Without an external library, existing
 workspace `shared/memory/` and Study `memory/` or `state/` directories can hold
@@ -85,8 +83,7 @@ package. Do not copy a second editable body or require an intermediate full
 Markdown projection. `scope` identifies product, owner, topic or project;
 `content_kind` independently identifies mechanism, policy, state or decision.
 
-Exclude expired, revoked, superseded or changed-but-unreviewed sources from
-current use. Preserve their historical context only when explicitly allowed.
+Read authorized workspace sources directly from disk so user edits in Obsidian or Markdown take effect immediately (`drifted` is non-blocking cache refresh metadata); exclude only explicitly revoked sources. Preserve their historical context only when explicitly allowed.
 Missing optional topic lessons do not block independent research work;
 missing required study evidence or policies block the dependent judgment.
 Re-check authorized workspace sources (`opl workspace sources list`) and refresh

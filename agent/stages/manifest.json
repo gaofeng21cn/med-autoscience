@@ -317,7 +317,7 @@
             "human_gate_receipt_ref",
             "owner_receipt_or_typed_blocker_ref"
           ],
-          "validation_contract_ref": "contracts/stage_quality_cycle_policy.json#/quality_cycle_defaults/formal_review"
+          "validation_contract_ref": "contracts/manuscript_first_draft_quality_policy.json#/quality_cycle_defaults/formal_review"
         },
         "minimum_forward_delta": {
           "acceptance_refs": [
@@ -436,6 +436,10 @@
       },
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
+      ],
+      "scholar_skill_ids": [
+        "medical-research-lit",
+        "medical-methodology-planner"
       ]
     },
     {
@@ -721,7 +725,7 @@
             "human_gate_receipt_ref",
             "owner_receipt_or_typed_blocker_ref"
           ],
-          "validation_contract_ref": "contracts/stage_quality_cycle_policy.json#/quality_cycle_defaults/formal_review"
+          "validation_contract_ref": "contracts/manuscript_first_draft_quality_policy.json#/quality_cycle_defaults/formal_review"
         },
         "minimum_forward_delta": {
           "acceptance_refs": [
@@ -836,6 +840,11 @@
       },
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
+      ],
+      "scholar_skill_ids": [
+        "medical-protocol-and-sap-planner",
+        "medical-cohort-phenotyping",
+        "medical-data-governance"
       ]
     },
     {
@@ -1138,7 +1147,7 @@
             "human_gate_receipt_ref",
             "owner_receipt_or_typed_blocker_ref"
           ],
-          "validation_contract_ref": "contracts/stage_quality_cycle_policy.json#/quality_cycle_defaults/formal_review"
+          "validation_contract_ref": "contracts/manuscript_first_draft_quality_policy.json#/quality_cycle_defaults/formal_review"
         },
         "minimum_forward_delta": {
           "acceptance_refs": [
@@ -1249,6 +1258,11 @@
       },
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
+      ],
+      "scholar_skill_ids": [
+        "medical-statistical-review",
+        "medical-causal-inference-plan",
+        "medical-data-freeze-and-analysis-readiness-reviewer"
       ]
     },
     {
@@ -1613,7 +1627,7 @@
             "human_gate_receipt_ref",
             "owner_receipt_or_typed_blocker_ref"
           ],
-          "validation_contract_ref": "contracts/stage_quality_cycle_policy.json#/quality_cycle_defaults/formal_review"
+          "validation_contract_ref": "contracts/manuscript_first_draft_quality_policy.json#/quality_cycle_defaults/formal_review"
         },
         "minimum_forward_delta": {
           "acceptance_refs": [
@@ -1839,6 +1853,11 @@
       },
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
+      ],
+      "scholar_skill_ids": [
+        "medical-manuscript-writing",
+        "medical-figure-design",
+        "medical-table-design"
       ]
     },
     {
@@ -2129,7 +2148,7 @@
             "human_gate_receipt_ref",
             "owner_receipt_or_typed_blocker_ref"
           ],
-          "validation_contract_ref": "contracts/stage_quality_cycle_policy.json#/quality_cycle_defaults/formal_review"
+          "validation_contract_ref": "contracts/manuscript_first_draft_quality_policy.json#/quality_cycle_defaults/formal_review"
         },
         "minimum_forward_delta": {
           "acceptance_refs": [
@@ -2451,6 +2470,11 @@
       },
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
+      ],
+      "scholar_skill_ids": [
+        "medical-manuscript-review",
+        "medical-evidence-integrity-reviewer",
+        "medical-reference-integrity-auditor"
       ]
     },
     {
@@ -2497,8 +2521,8 @@
         "domain_owner": "MedAutoScience",
         "transport_owner": "One Person Lab",
         "transport_action_id": "opl_pack_materialize_artifact_projection",
-        "request_contract_ref": "contracts/opl-framework/artifact-projection-materialization-request.schema.json",
-        "receipt_contract_ref": "contracts/opl-framework/artifact-projection-materialization-receipt.schema.json",
+        "request_contract_ref": "contracts/schemas/v2/mas-stage-action.input.schema.json",
+        "receipt_contract_ref": "contracts/schemas/v2/mas-stage-action.output.schema.json",
         "owner_authorization_ref": "mas_paper_mission_owner_receipt.artifact_projection_transport",
         "required_manifest_scope": "publication_generation",
         "required_generation_artifact_roles": [
@@ -2769,7 +2793,7 @@
             "human_gate_receipt_ref",
             "owner_receipt_or_typed_blocker_ref"
           ],
-          "validation_contract_ref": "contracts/stage_quality_cycle_policy.json#/quality_cycle_defaults/formal_review"
+          "validation_contract_ref": "contracts/manuscript_first_draft_quality_policy.json#/quality_cycle_defaults/formal_review"
         },
         "minimum_forward_delta": {
           "acceptance_refs": [
@@ -3095,6 +3119,10 @@
       },
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
+      ],
+      "scholar_skill_ids": [
+        "medical-submission-prep",
+        "medical-figure-style"
       ]
     }
   ],
