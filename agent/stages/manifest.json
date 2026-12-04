@@ -437,7 +437,7 @@
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
       ],
-      "scholar_skill_ids": [
+      "dependency_skill_ids": [
         "medical-research-lit",
         "medical-methodology-planner"
       ],
@@ -842,7 +842,7 @@
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
       ],
-      "scholar_skill_ids": [
+      "dependency_skill_ids": [
         "medical-protocol-and-sap-planner",
         "medical-cohort-phenotyping",
         "medical-data-governance"
@@ -1258,7 +1258,7 @@
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
       ],
-      "scholar_skill_ids": [
+      "dependency_skill_ids": [
         "medical-statistical-review",
         "medical-causal-inference-plan",
         "medical-data-freeze-and-analysis-readiness-reviewer"
@@ -1854,7 +1854,7 @@
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
       ],
-      "scholar_skill_ids": [
+      "dependency_skill_ids": [
         "medical-manuscript-writing",
         "medical-figure-design",
         "medical-table-design"
@@ -2472,7 +2472,7 @@
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
       ],
-      "scholar_skill_ids": [
+      "dependency_skill_ids": [
         "medical-manuscript-review",
         "medical-evidence-integrity-reviewer",
         "medical-reference-integrity-auditor"
@@ -3122,7 +3122,7 @@
       "policy_refs": [
         "agent/policies/medical-research-policy.md"
       ],
-      "scholar_skill_ids": [
+      "dependency_skill_ids": [
         "medical-submission-prep",
         "medical-figure-style"
       ],
