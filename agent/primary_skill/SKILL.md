@@ -62,7 +62,6 @@ Choose the earliest unresolved owning Stage action from the installed OPL-genera
 - `agent/stages/manifest.json`
 - `contracts/artifact_iteration_efficiency_policy.json`
 - `contracts/runtime_environment_requirements.json`
-- `contracts/domain_handler_registry.json`
 
 ## Durable Knowledge And Workspace Memory
 

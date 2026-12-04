@@ -7,6 +7,10 @@ from pathlib import Path
 import re
 from typing import Any
 
+import pytest
+
+jsonschema = pytest.importorskip("jsonschema")
+referencing = pytest.importorskip("referencing")
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 

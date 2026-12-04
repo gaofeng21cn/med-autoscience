@@ -21,7 +21,6 @@ ACTIVE_SURFACE_ROOTS = (
     "contracts/",
     "profiles/",
     "agent/",
-    "runtime/authority_functions/",
 )
 ACTIVE_PATH_DENYLIST = (
     (
@@ -53,6 +52,10 @@ ACTIVE_PATH_DENYLIST = (
         "retired_sqlite_sidecars_active_path",
     ),
     (
+        re.compile(r"(^|/)authority[-_]handlers(/|\.|_|-|$)", re.I),
+        "retired_authority_handlers_active_path",
+    ),
+    (
         re.compile(
             r"(^|/)(local[-_]launchd[-_]scheduler|workspace[-_]local[-_]scheduler|"
             r"mas[-_]supervision[-_]scheduler|supervision[-_]scheduler|"
@@ -68,72 +71,8 @@ EXPECTED_STANDARD_AGENT_SOURCE_FILES = frozenset(
     {
         "src/med_autoscience/__init__.py",
         "src/med_autoscience/_status_narration_labels.py",
-        "src/med_autoscience/authority_handlers/_generation_manifest.py",
-        "src/med_autoscience/authority_handlers/_record_validation.py",
-        "src/med_autoscience/authority_handlers/build_dependency_currentness.py",
-        "src/med_autoscience/authority_handlers/candidate_admission.py",
-        "src/med_autoscience/authority_handlers/paper_mission.py",
-        "src/med_autoscience/authority_handlers/study_initialization.py",
-        "src/med_autoscience/authority_handlers/study_lifecycle_reactivation.py",
-        "src/med_autoscience/authority_handlers/_stage_attempt_review_snapshot.py",
         "src/med_autoscience/styles/__init__.py",
         "src/med_autoscience/styles/frontiers.csl",
-    }
-)
-EXPECTED_STANDARD_AGENT_INTERNAL_SOURCE_FILES = frozenset(
-    {
-        "src/med_autoscience/authority_handlers/generation_manifest/__init__.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/constants.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/currentness.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/epistemic_policy.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/first_draft.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/generation_roles.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/manifest.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/professional_manuscript.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/professional_skill.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/professional_table.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/records.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/review_receipts.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/review_scope_policy.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/review_scope.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/review_snapshot.py",
-        "src/med_autoscience/authority_handlers/generation_manifest/stage_scope_policy.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/__init__.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/constants.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/currentness.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/orchestration.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/quality.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/receipt.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/request.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/result.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/validation.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/build_currentness.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/epistemic_currentness.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/repair_and_gates.py",
-        "src/med_autoscience/authority_handlers/paper_mission_flow/review_currentness.py",
-        "src/med_autoscience/authority_handlers/candidate_admission_flow/__init__.py",
-        "src/med_autoscience/authority_handlers/candidate_admission_flow/adjudicator.py",
-        "src/med_autoscience/authority_handlers/candidate_admission_flow/candidate.py",
-        "src/med_autoscience/authority_handlers/candidate_admission_flow/currentness.py",
-        "src/med_autoscience/authority_handlers/candidate_admission_flow/policy.py",
-        "src/med_autoscience/authority_handlers/candidate_admission_flow/receipt.py",
-        "src/med_autoscience/authority_handlers/candidate_admission_flow/receipt_integrity.py",
-        "src/med_autoscience/authority_handlers/candidate_admission_flow/request.py",
-        "src/med_autoscience/authority_handlers/candidate_admission_flow/result.py",
-        "src/med_autoscience/authority_handlers/study_lifecycle/__init__.py",
-        "src/med_autoscience/authority_handlers/study_lifecycle/constants.py",
-        "src/med_autoscience/authority_handlers/study_lifecycle/materialization.py",
-        "src/med_autoscience/authority_handlers/study_lifecycle/projection.py",
-        "src/med_autoscience/authority_handlers/study_lifecycle/primitives.py",
-        "src/med_autoscience/authority_handlers/study_lifecycle/request.py",
-        "src/med_autoscience/authority_handlers/study_lifecycle/result.py",
-        "src/med_autoscience/authority_handlers/_opl_helpers/__init__.py",
-        "src/med_autoscience/authority_handlers/_opl_helpers/artifact_inspection.py",
-        "src/med_autoscience/authority_handlers/_opl_helpers/capability_binding.py",
-        "src/med_autoscience/authority_handlers/_opl_helpers/cas_materialization.py",
-        "src/med_autoscience/authority_handlers/_opl_helpers/epistemic_review_scope.py",
-        "src/med_autoscience/authority_handlers/_opl_helpers/exact_refs.py",
-        "src/med_autoscience/authority_handlers/_opl_helpers/stage_attempt_snapshot.py",
     }
 )
 
@@ -164,16 +103,12 @@ def audit_active_surface_residue(tracked_paths: tuple[str, ...]) -> list[str]:
     observed_source_files = {
         path for path in tracked_paths if path.startswith("src/med_autoscience/")
     }
-    expected_source_files = (
-        EXPECTED_STANDARD_AGENT_SOURCE_FILES
-        | EXPECTED_STANDARD_AGENT_INTERNAL_SOURCE_FILES
-    )
     for relative_path in sorted(
-        observed_source_files - expected_source_files
+        observed_source_files - EXPECTED_STANDARD_AGENT_SOURCE_FILES
     ):
         violations.append(f"{relative_path}: nonstandard_mas_private_source_surface")
     for relative_path in sorted(
-        expected_source_files - observed_source_files
+        EXPECTED_STANDARD_AGENT_SOURCE_FILES - observed_source_files
     ):
         violations.append(f"{relative_path}: required_standard_agent_source_missing")
 

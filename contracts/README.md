@@ -12,7 +12,6 @@ Machine boundary: 本目录是 machine-readable contracts。本文只做索引�
 | `domain_descriptor.json` | canonical agent/package id、machine domain id、package role、refs-only work-item inventory mapping、generated surface owner 与 authority boundary |
 | `pack_compiler_input.json` | OPL pack compiler 输入与 MAS runtime role |
 | `action_catalog.json` | V2 closed catalog：六个公开 Stage action + 六个内部 authority action |
-| `domain_handler_registry.json` | closed minimal-authority callable binding；不提供用户 surface |
 | `schemas/v2/mas-stage-action.input.schema.json` | 六个公开 Stage action 的 closed input schema |
 | `schemas/v2/mas-stage-action.output.schema.json` | 六个公开 Stage action 的 closed output schema |
 | `research_trajectory_contract.json` | MAS 运行中科研路线的轻量双文件更新、医学化表述、路线图与读取边界 |
@@ -39,7 +38,6 @@ Machine boundary: 本目录是 machine-readable contracts。本文只做索引�
 | --- | --- |
 | `private_functional_surface_policy.json` | private surface forbidden/allowed boundary |
 | `functional_privatization_audit.json` | generated/hosted handoff 与 no-private-platform guard |
-| `domain_handler_registry.json` | retained authority handler binding |
 | `agent/stages/manifest.json` | canonical stage policy source; OPL generates the stage control plane |
 
 ## Contract 规则

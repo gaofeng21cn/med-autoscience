@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import ast
 import importlib
 import json
 import os
@@ -38,13 +37,16 @@ def test_v2_manifest_projects_owner_identity_without_legacy_carrier_mirrors() ->
     for retired_path in (
         ROOT / "contracts/opl_agent_package_manifest.json",
         ROOT / "contracts/carrier_projection.json",
+        ROOT / "contracts/domain_handler_registry.json",
+        ROOT / "src/med_autoscience/authority_handlers",
+        ROOT / "runtime/authority_functions",
         ROOT / ".codex-plugin",
         ROOT / ".agents",
         ROOT / "app-contribution-adapter.json",
         ROOT / "plugins",
         ROOT / "scripts/materialize_plugin_carrier.py",
     ):
-        assert not retired_path.exists(), f"Retired v1 artifact still exists: {retired_path}"
+        assert not retired_path.exists(), f"Retired artifact still exists: {retired_path}"
 
     def nested_keys(value: object) -> set[str]:
         if isinstance(value, dict):
@@ -183,7 +185,6 @@ def test_v2_package_keeps_hosted_runtime_owned_by_the_repo() -> None:
 
     for relative_path in (
         "contracts/action_catalog.json",
-        "contracts/domain_handler_registry.json",
         package["provides"]["agent"]["stages_ref"],
         "skills/med-autoscience/SKILL.md",
         "bin/mas-app-contribution",
@@ -197,11 +198,11 @@ def test_v2_package_keeps_hosted_runtime_owned_by_the_repo() -> None:
     stage_manifest = json.loads(
         (ROOT / package["provides"]["agent"]["stages_ref"]).read_text(encoding="utf-8")
     )
-    stage_actions = {
-        action["action_id"]
+    assert all(
+        action["execution_binding"]["kind"] == "stage_binding"
         for action in action_catalog["actions"]
-        if action["execution_binding"]["kind"] == "stage_binding"
-    }
+    )
+    stage_actions = {action["action_id"] for action in action_catalog["actions"]}
     assert stage_actions == {stage["stage_id"] for stage in stage_manifest["stages"]}
     for stage in stage_manifest["stages"]:
         for ref in (
@@ -212,64 +213,27 @@ def test_v2_package_keeps_hosted_runtime_owned_by_the_repo() -> None:
         ):
             assert (ROOT / ref).is_file(), ref
 
-    registry = json.loads(
-        (ROOT / "contracts/domain_handler_registry.json").read_text(encoding="utf-8")
-    )
-    handlers = {
-        entry["handler_id"]: entry["binding"] for entry in registry["handlers"]
-    }
-    handler_refs = {
-        action["execution_binding"]["handler_ref"].removeprefix("handler:")
-        for action in action_catalog["actions"]
-        if action["execution_binding"]["kind"] == "handler_ref"
-    }
-    assert handler_refs <= handlers.keys()
-    for binding in handlers.values():
-        module_path = ROOT / "src" / Path(*binding["module"].split("."))
-        source_path = module_path.with_suffix(".py")
-        if not source_path.is_file():
-            source_path = module_path / "__init__.py"
-        assert source_path.is_file(), binding["module"]
-        module = ast.parse(source_path.read_text(encoding="utf-8"))
-        assert any(
-            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-            and node.name == binding["callable"]
-            for node in ast.walk(module)
-        ), (binding["module"], binding["callable"])
-
 
 def test_package_import_and_hosted_entry_sources_resolve() -> None:
     package = importlib.import_module("med_autoscience")
-    paper_handler = importlib.import_module(
-        "med_autoscience.authority_handlers.paper_mission"
-    )
-    candidate_handler = importlib.import_module(
-        "med_autoscience.authority_handlers.candidate_admission"
-    )
-    lifecycle_handler = importlib.import_module(
-        "med_autoscience.authority_handlers.study_lifecycle_reactivation"
-    )
     try:
         installed_version = version("med-autoscience")
     except PackageNotFoundError:
         installed_version = "0+unknown"
 
     assert package.__version__ == installed_version
-    assert callable(paper_handler.evaluate_paper_mission_authority)
-    assert callable(candidate_handler.evaluate_candidate_admission_authority)
-    assert callable(
-        lifecycle_handler.evaluate_study_lifecycle_reactivation_authority
-    )
     assert (ROOT / "agent/primary_skill/SKILL.md").is_file()
 
     catalog = json.loads(
         (ROOT / "contracts/action_catalog.json").read_text(encoding="utf-8")
     )
-    assert len(catalog["actions"]) == 11
+    assert len(catalog["actions"]) == 6
     for action in catalog["actions"]:
         binding = action["execution_binding"]
-        if binding["kind"] == "stage_binding":
-            assert (ROOT / binding["stage_manifest_ref"]).is_file()
+        assert binding["kind"] == "stage_binding"
+        assert (ROOT / binding["stage_manifest_ref"]).is_file()
+        assert (ROOT / action["input_schema_ref"]).is_file()
+        assert (ROOT / action["output_schema_ref"]).is_file()
 
 
 def test_stage_route_contract_has_one_canonical_package_source() -> None:
