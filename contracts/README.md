@@ -31,6 +31,7 @@ Machine boundary: 本目录是 machine-readable contracts。本文只做索引�
 | `submission-resource-requirements.json` | submission 资源的 package bundled / host exact-path 需求、request-only 缺失输出与 OPL Pack receipt consumer |
 | `domain_route_profile.json` | domain route identity、task kind 与 handler mapping |
 | `domain_projection_profile.json` | OPL-consumable refs-only projection |
+| `whitepaper_profile.json` | MAS 白皮书构建输入，由 `.github/workflows/whitepaper.yml` 与 OPL 家族白皮书注册表 `public-whitepaper-registry.json` 消费 |
 
 ## Authority contracts
 
