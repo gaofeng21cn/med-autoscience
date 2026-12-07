@@ -13,7 +13,11 @@
 Med Auto Science 帮医生和医学研究团队把手里的专病队列、临床数据和初步发现推进成一项有证据支撑、可以交给同行审阅的研究。
 
 <p align="center">
-  <img src="assets/branding/medautoscience-overview-v3.png" alt="从研究问题到论文交付" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-overview-v3-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-overview-v3.png" />
+    <img src="assets/branding/medautoscience-overview-v3.png" alt="从研究问题到论文交付" width="100%" />
+  </picture>
 </p>
 
 ## 把课题持续推进下去

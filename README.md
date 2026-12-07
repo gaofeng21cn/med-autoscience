@@ -13,7 +13,11 @@
 Med Auto Science helps clinicians and medical research teams turn disease cohorts, clinical data, and preliminary findings into a study that colleagues can review against the evidence.
 
 <p align="center">
-  <img src="assets/branding/medautoscience-overview-v3.png" alt="From a research question to a manuscript handoff" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-overview-v3-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-overview-v3.png" />
+    <img src="assets/branding/medautoscience-overview-v3.png" alt="From a research question to a manuscript handoff" width="100%" />
+  </picture>
 </p>
 
 ## Keep a study moving
