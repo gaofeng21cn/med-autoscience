@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-logo-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-logo.png" />
-    <img src="assets/branding/medautoscience-logo.png" alt="Med Auto Science logo" width="132" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-logo-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-logo.webp" />
+    <img src="assets/branding/medautoscience-logo.webp" alt="Med Auto Science logo" width="132" decoding="async" />
   </picture>
 </p>
 
@@ -14,9 +14,9 @@ Med Auto Science helps clinicians and medical research teams turn disease cohort
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-overview-v3-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-overview-v3.png" />
-    <img src="assets/branding/medautoscience-overview-v3.png" alt="From a research question to a manuscript handoff" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-overview-v3-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-overview-v3.webp" />
+    <img src="assets/branding/medautoscience-overview-v3.webp" alt="From a research question to a manuscript handoff" width="100%" decoding="async" loading="lazy" />
   </picture>
 </p>
 

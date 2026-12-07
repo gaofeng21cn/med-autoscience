@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-logo-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-logo.png" />
-    <img src="assets/branding/medautoscience-logo.png" alt="Med Auto Science logo" width="132" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-logo-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-logo.webp" />
+    <img src="assets/branding/medautoscience-logo.webp" alt="Med Auto Science logo" width="132" decoding="async" />
   </picture>
 </p>
 
@@ -14,9 +14,9 @@ Med Auto Science 帮医生和医学研究团队把手里的专病队列、临床
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-overview-v3-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-overview-v3.png" />
-    <img src="assets/branding/medautoscience-overview-v3.png" alt="从研究问题到论文交付" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/medautoscience-overview-v3-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/medautoscience-overview-v3.webp" />
+    <img src="assets/branding/medautoscience-overview-v3.webp" alt="从研究问题到论文交付" width="100%" decoding="async" loading="lazy" />
   </picture>
 </p>
 
