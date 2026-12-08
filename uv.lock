@@ -71,7 +71,7 @@ wheels = [
 
 [[package]]
 name = "med-autoscience"
-version = "0.3.12"
+version = "0.3.13"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
