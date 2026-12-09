@@ -13,7 +13,7 @@
       "en-US": "Medical research planning, literature review, data analysis, manuscript writing, peer review, revision, and submission."
     },
     "description": {
-      "zh-CN": "Installs the complete MedAutoScience domain pack; OPL hosts generated interfaces while MAS keeps medical research policy and authority.",
+      "zh-CN": "面向临床与生物医学研究的全流程领域智能体，覆盖选题规划、文献综述、统计分析、科研绘图、论文撰写与审稿返修。",
       "en-US": "Installs the complete MedAutoScience domain pack; OPL hosts generated interfaces while MAS keeps medical research policy and authority."
     },
     "publisher": "one-person-lab",
@@ -32,9 +32,9 @@
       "en-US": "research, papers, data analysis, peer review, revision, and submission"
     },
     "default_prompts": [
-      "Select the MAS Stage action for this research question.",
-      "Review the available evidence and return the next owner route.",
-      "Prepare a publication handoff with explicit quality debt and blockers."
+      "基于当前研究问题，为我规划医学研究方向与可行路线。",
+      "梳理当前工作区的文献与数据证据，给出下一步分析或写作建议。",
+      "围绕当前稿件开展科研质量与投稿前核查，列出待完善项。"
     ],
     "home_shortcuts": [
       {
