@@ -9,12 +9,12 @@
       "en-US": "Med Auto Science"
     },
     "summary": {
-      "zh-CN": "医学研究选题、文献分析、数据分析、论文写作、审稿、返修与投稿。",
-      "en-US": "Medical research planning, literature review, data analysis, manuscript writing, peer review, revision, and submission."
+      "zh-CN": "医学研究选题、文献分析、统计绘图、论文写作与审稿投稿。",
+      "en-US": "Medical research planning, literature analysis, statistical figures, manuscript writing, and submission."
     },
     "description": {
-      "zh-CN": "面向临床与生物医学研究的全流程领域智能体，覆盖选题规划、文献综述、统计分析、科研绘图、论文撰写与审稿返修。",
-      "en-US": "Installs the complete MedAutoScience domain pack; OPL hosts generated interfaces while MAS keeps medical research policy and authority."
+      "zh-CN": "医学研究选题、文献分析、统计绘图、论文写作与审稿投稿。",
+      "en-US": "Medical research planning, literature analysis, statistical figures, manuscript writing, and submission."
     },
     "publisher": "one-person-lab",
     "license": "Apache-2.0",
@@ -28,8 +28,8 @@
       "domain-agent"
     ],
     "routing_summary": {
-      "zh-CN": "科研、论文、数据分析、审稿、返修和投稿",
-      "en-US": "research, papers, data analysis, peer review, revision, and submission"
+      "zh-CN": "规划课题方向，完成文献综述、统计绘图、论文撰写与审稿返修。",
+      "en-US": "Plan medical studies, synthesize literature, build statistical figures, draft manuscripts, and handle revisions."
     },
     "default_prompts": [
       "基于当前研究问题，为我规划医学研究方向与可行路线。",

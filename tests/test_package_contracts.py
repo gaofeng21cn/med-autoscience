@@ -100,16 +100,17 @@ def test_package_manifest_owns_home_presentation_bytes() -> None:
         "en-US": "Med Auto Science",
     }
     assert identity["summary"] == {
-        "zh-CN": "医学研究选题、文献分析、数据分析、论文写作、审稿、返修与投稿。",
+        "zh-CN": "医学研究选题、文献分析、统计绘图、论文写作与审稿投稿。",
         "en-US": (
-            "Medical research planning, literature review, data analysis, manuscript "
-            "writing, peer review, revision, and submission."
+            "Medical research planning, literature analysis, statistical figures, "
+            "manuscript writing, and submission."
         ),
     }
     assert identity["routing_summary"] == {
-        "zh-CN": "科研、论文、数据分析、审稿、返修和投稿",
+        "zh-CN": "规划课题方向，完成文献综述、统计绘图、论文撰写与审稿返修。",
         "en-US": (
-            "research, papers, data analysis, peer review, revision, and submission"
+            "Plan medical studies, synthesize literature, build statistical figures, "
+            "draft manuscripts, and handle revisions."
         ),
     }
     assert identity["home_shortcuts"] == [
