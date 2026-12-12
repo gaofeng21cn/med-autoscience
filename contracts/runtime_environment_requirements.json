@@ -11,8 +11,8 @@
   },
   "ownership_boundary": {
     "profile_owner": "MedAutoScience",
-    "runtime_environment_owner": "OPL Framework",
-    "substrate_contract_ref": "one-person-lab:contracts/opl-framework/runtime-environment-substrate-contract.json",
+    "runtime_environment_owner": "MedAutoScience",
+    "runner_module": "med_autoscience.env_runner",
     "profile_counts_as_domain_truth": false,
     "profile_counts_as_runtime_ready": false,
     "profile_counts_as_visual_quality_verdict": false

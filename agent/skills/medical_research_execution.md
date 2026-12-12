@@ -104,27 +104,28 @@ The executor must treat all medical research work as claim-boundary work. A coho
 Resolve the task's actual dependencies before starting code. Ordinary R analysis
 selects `analysis-display` from `contracts/runtime_environment_requirements.json`,
 which requires only `Rscript`. Declare any external analysis packages in a task
-requirement profile and pass that exact file and its selected profile IDs to OPL;
-Python analysis declares its interpreter and packages in the same way. Do not
-install an analysis-wide heatmap or other specialist stack by default.
+requirement profile and pass that exact file and its selected profile IDs to MAS's
+runner at `python3 "$MAS_ROOT/src/med_autoscience/env_runner.py"` where MAS_ROOT is the
+installed package directory. Python analysis declares its interpreter and packages
+in the same way. Do not install an analysis-wide heatmap or other specialist stack
+by default.
 
 For displays, resolve the active installed Scholar provider's template descriptor,
 read its `requirement_profile_ids`, and select those IDs from that provider's
 `packs/medical-display-core/renderer_dependency_profile.json`. Do not maintain a
 MAS template-to-package table. Pass one `--requirement-profile-id <id>` per selected
-ID to `opl env run --domain mas --profile display --requirement-profile <resolved-file>
---artifact-root <task-root> -- <command>`. Multiple templates in the same task use
-the normalized union of all their IDs, not the first match. Missing declarations
-or conflicting requirements need a dependency diagnostic before rendering; do not
-silently select every provider profile or install packages inside the renderer.
+ID to `python3 "$MAS_ROOT/src/med_autoscience/env_runner.py" run --domain mas --profile display
+--requirement-profile <resolved-file> --artifact-root <task-root> -- <command>`.
+Multiple templates in the same task use the normalized union of all their IDs, not
+the first match. Missing declarations or conflicting requirements emit a
+`mas_environment_dependency_diagnostic` before rendering; do not silently select
+every provider profile or install packages inside the renderer.
 
-`opl env run` prepares on demand and reuses cached environments. Use `opl env
-prepare --apply` only when the task has already selected its requirements and
-advance preparation removes a known wait; use the same file and complete ID set
-for prepare and run. Do not prepare on App startup or before every command. The
-preparation timeout is independently configurable with `--prepare-timeout-ms`
-(default ten minutes); `--timeout-ms` limits the actual command. Preserve preparation
-failure versus analysis failure when recording a failed path.
+The runner checks declared packages before execution. Use `prepare --apply` with
+the same selection to install Python dependencies into the study's local .venv
+using uv or restore its renv.lock with renv. Normal runs reuse installed packages.
+Use `--prepare-timeout-ms` for dependency preparation and `--timeout-ms` for the
+actual command. Keep preparation failures separate from analysis failures.
 
 Keep a single analysis phase's data loading, calculation, and plotting in one
 script where dependencies allow, so heavy libraries are not imported repeatedly.

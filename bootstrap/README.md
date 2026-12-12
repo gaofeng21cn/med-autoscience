@@ -58,15 +58,14 @@ receipt、LKG、materialization 或 rollback manager。上述命令都不写 MAS
 
 MAS 的环境声明在 `contracts/runtime_environment_requirements.json`。默认 `analysis-display`
 只要求 Rscript；额外分析包由具体任务声明。绘图使用当前 Scholar provider 的模板
-`requirement_profile_ids`，不合并所有绘图配置。环境 owner 是 OPL Framework。
-
-普通 R 分析的标准入口：
+`requirement_profile_ids`。在研究目录将 `MAS_ROOT` 指向含 `opl-package.json` 的 MAS 包目录。
+普通 R 分析通过包内脚本执行。
 
 ```bash
-opl env run \
+python3 "$MAS_ROOT/src/med_autoscience/env_runner.py" run \
   --domain mas \
   --profile analysis-display \
-  --requirement-profile contracts/runtime_environment_requirements.json \
+  --requirement-profile "$MAS_ROOT/contracts/runtime_environment_requirements.json" \
   --requirement-profile-id analysis-display \
   --artifact-root <artifact_root> \
   -- Rscript <analysis_script>
@@ -77,9 +76,7 @@ opl env run \
 ID 重复传入 `--requirement-profile-id <id>`。同一任务的多个模板使用配置 ID 并集。
 临时分析则传入本次分析自己的 profile 文件与 ID；不要在脚本里安装依赖。
 
-`env run` 会自动准备或复用缓存。仅当已知本任务需求且提前准备有收益时，以相同参数
-调用 `opl env prepare --apply`；不要在每次执行前重复 prepare。准备阶段默认超时十分钟，
-可通过 `--prepare-timeout-ms` 延长；`--timeout-ms` 独立限制命令执行。
+运行前会检查所选依赖。需要准备环境时，用同一脚本和配置执行 `prepare --apply`，通过 uv 安装至研究目录的 `.venv` 或用 renv 恢复已有 `renv.lock`。依赖准备默认限时十分钟，`--prepare-timeout-ms` 和 `--timeout-ms` 分别控制准备与命令执行时限。
 结果读取 `OPL_ENV_EXECUTION_ID`、`OPL_ENV_MANIFEST_REF` 绑定本次执行与环境版本。
 任务内批量执行与科学边界见 [执行策略](../agent/skills/medical_research_execution.md#task-environment-routing)。
 

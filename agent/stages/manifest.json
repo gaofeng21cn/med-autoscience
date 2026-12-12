@@ -2477,7 +2477,13 @@
         "medical-evidence-integrity-reviewer",
         "medical-reference-integrity-auditor"
       ],
-      "role": "reviewer"
+      "role": "reviewer",
+      "review_write_domain": [
+        "reviews",
+        "artifacts/review",
+        "artifacts/closeout",
+        "artifacts/research_trajectory"
+      ]
     },
     {
       "stage_id": "finalize_and_publication_handoff",

@@ -1,7 +1,10 @@
 # Review And Quality Gate Policy
 
 This is the independent cross-Stage Meta Review. It starts a new StageRun whose
-primary Attempt uses the shared `producer` role, inherits no upstream authoring
+Attempt runs with the `reviewer` role auto-bound to the upstream producer/repairer
+Attempt and scoped strictly to `review_write_domain` (`reviews`, `artifacts/review`,
+`artifacts/closeout`, `artifacts/research_trajectory`) while keeping all upstream
+artifacts read-only. It inherits no upstream authoring
 or analysis conversation, and consumes only exact stage artifact hashes, source
 refs, Stage Review receipts, global rubric refs, and necessary lineage. Mechanical
 guards can validate provenance or block stale records; they cannot emit the

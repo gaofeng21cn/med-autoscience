@@ -3,8 +3,11 @@
 Owner: MedAutoScience
 Stage id: review_and_quality_gate
 Default forward stage: finalize_and_publication_handoff
-Machine boundary: this prompt gives a `producer` StageAttempt the semantics of an
-independent Meta Review StageRun. It must not resume or inherit any upstream
+Machine boundary: this prompt executes as an independent `reviewer` StageAttempt
+auto-bound to the latest upstream producer/repairer Attempt, with scoped write
+access strictly confined to `review_write_domain` (`reviews`, `artifacts/review`,
+`artifacts/closeout`, `artifacts/research_trajectory`) while all upstream
+workspace artifacts remain read-only. It must not resume or inherit any upstream
 producer/reviewer conversation. Only MAS owner surfaces can materialize the
 quality verdict, blocker, or receipt.
 
@@ -103,10 +106,11 @@ trajectory file update itself requires no separate acceptance receipt.
 
 ## Handoff
 
-Before any quality or ready claim, return an `independent_review_packet` binding
+Before any quality or ready claim, persist inside `review_write_domain` (`reviews/`
+or `artifacts/review/`) and return an `independent_review_packet` binding
 the independent task/session record, exact refs and hashes reviewed, Stage Review
 receipts, findings, verdict candidate, defect-owner matrix, route evidence,
-currentness basis, and next owner. This primary-only Meta Review producer is the
+currentness basis, and next owner. This independent Meta Review `reviewer` Attempt is the
 decisive route owner: it may advance to the default Handoff, jump directly to any
 declared defect-owner Stage, or complete when the graph is legitimately closed.
 Return that selection as `route_impact.stage_route_decision` with non-empty
@@ -114,15 +118,15 @@ Return that selection as `route_impact.stage_route_decision` with non-empty
 results also include a typed quality/source/artifact blocker, a human gate, or
 `completed_with_quality_debt`. The packet itself cannot self-authorize
 publication or submission readiness, and this Stage must not mutate upstream
-artifacts inline.
+artifacts outside `review_write_domain`.
 
 The route decision is only for a progress-terminal result. A typed blocker or
 human gate returns no route output and is terminalized by the controller.
 
 ## Attempt Closeout ABI
 
-This Stage is a primary-only independent Meta Review StageRun. Its producer
-Attempt is the decisive review invocation, not an upstream manuscript producer.
+This Stage is a standalone independent Meta Review StageRun. Its `reviewer`
+Attempt (persisting closeout artifacts under `artifacts/closeout/`) is the decisive review invocation, never an upstream manuscript producer.
 For any consumable progress-terminal result, return and persist one typed closeout
 whose surface_kind `stage_attempt_closeout_packet` is exact. The alias
 `opl_stage_attempt_closeout_packet` is invalid and must never be written,
