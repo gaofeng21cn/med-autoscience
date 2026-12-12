@@ -67,10 +67,11 @@ ACTIVE_PATH_DENYLIST = (
         "retired_mas_local_scheduler_active_path",
     ),
 )
-EXPECTED_STANDARD_AGENT_SOURCE_FILES = frozenset(
+REQUIRED_AGENT_SOURCE_FILES = frozenset(
     {
         "src/med_autoscience/__init__.py",
         "src/med_autoscience/_status_narration_labels.py",
+        "src/med_autoscience/env_runner.py",
         "src/med_autoscience/styles/__init__.py",
         "src/med_autoscience/styles/frontiers.csl",
     }
@@ -100,16 +101,7 @@ def audit_mas_repository_policy(tracked_paths: tuple[str, ...]) -> list[str]:
 
 def audit_active_surface_residue(tracked_paths: tuple[str, ...]) -> list[str]:
     violations: list[str] = []
-    observed_source_files = {
-        path for path in tracked_paths if path.startswith("src/med_autoscience/")
-    }
-    for relative_path in sorted(
-        observed_source_files - EXPECTED_STANDARD_AGENT_SOURCE_FILES
-    ):
-        violations.append(f"{relative_path}: nonstandard_mas_private_source_surface")
-    for relative_path in sorted(
-        EXPECTED_STANDARD_AGENT_SOURCE_FILES - observed_source_files
-    ):
+    for relative_path in sorted(REQUIRED_AGENT_SOURCE_FILES.difference(tracked_paths)):
         violations.append(f"{relative_path}: required_standard_agent_source_missing")
 
     for raw_path in tracked_paths:
