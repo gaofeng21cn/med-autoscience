@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   whitepaper:
-    uses: gaofeng21cn/one-person-lab/.github/workflows/reusable-whitepaper.yml@bcc49d374349266816e59f071ae4b6faafe429a2 # main as of 2026-11-28
+    uses: gaofeng21cn/one-person-lab/.github/workflows/reusable-whitepaper.yml@3757a6f5ea08b5942940a613de57c41e73e3022b # main as of 2026-11-28
     with:
       profile: contracts/whitepaper_profile.json
       output_name: mas-whitepaper
