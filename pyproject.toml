@@ -29,6 +29,7 @@ include = ["med_autoscience*"]
 "med_autoscience.styles" = ["*.csl"]
 
 [tool.pytest.ini_options]
+norecursedirs = [".*", ".local", ".worktrees", "dist", "build", "node_modules", ".venv*"]
 testpaths = ["tests"]
 cache_dir = "/tmp/mas-pytest-cache"
 addopts = ["--import-mode=importlib"]
