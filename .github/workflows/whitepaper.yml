@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   whitepaper:
     uses: gaofeng21cn/one-person-lab/.github/workflows/reusable-whitepaper.yml@780794e8dbf80d6526af81b90feff1c22d1b6f67 # main as of 2026-11-28
