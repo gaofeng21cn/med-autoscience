@@ -29,6 +29,89 @@ ENV_MANIFEST_VERSION = "mas-runtime-environment-manifest.v1"
 ENV_RECEIPT_SURFACE_KIND = "mas_runtime_environment_execution_receipt"
 ENV_DIAGNOSTIC_SURFACE_KIND = "mas_environment_dependency_diagnostic"
 
+_PYTHON_DEP_CHECK_SCRIPT = """import re
+import sys
+from importlib.metadata import version
+
+_CLAUSE_RE = re.compile(r"^(>=|<=|==|!=|~=|>|<)\\s*(.+)$")
+_VERSION_RE = re.compile(r"^\\d+(?:\\.\\d+)*$")
+
+
+def _parse_release(text):
+    if not _VERSION_RE.match(text):
+        raise ValueError(f"Unsupported version format without packaging: {text}")
+    return tuple(int(part) for part in text.split("."))
+
+
+def _cmp_versions(left, right):
+    width = max(len(left), len(right))
+    l_pad = left + (0,) * (width - len(left))
+    r_pad = right + (0,) * (width - len(right))
+    return (l_pad > r_pad) - (l_pad < r_pad)
+
+
+def _check_clause_stdlib(installed, clause, spec):
+    clause = clause.strip()
+    if not clause:
+        return
+    match = _CLAUSE_RE.match(clause)
+    if not match:
+        sys.exit(f"packaging is required to evaluate dependency specifier: {spec}")
+    op, target = match.group(1), match.group(2).strip()
+    try:
+        if target.endswith(".*"):
+            if op not in {"==", "!="}:
+                raise ValueError(f"Unsupported wildcard operator {op} in {spec}")
+            prefix = _parse_release(target[:-2])
+            inst = _parse_release(installed)
+            inst_pad = inst + (0,) * max(0, len(prefix) - len(inst))
+            matched = inst_pad[: len(prefix)] == prefix
+            ok = matched if op == "==" else not matched
+        elif op == "~=":
+            tgt = _parse_release(target)
+            if len(tgt) < 2:
+                raise ValueError(f"Compatible release requires >=2 segments in {spec}")
+            inst = _parse_release(installed)
+            upper = tgt[:-2] + (tgt[-2] + 1,)
+            ok = _cmp_versions(inst, tgt) >= 0 and _cmp_versions(inst, upper) < 0
+        else:
+            inst = _parse_release(installed)
+            tgt = _parse_release(target)
+            cmp_val = _cmp_versions(inst, tgt)
+            ok = {
+                "==": cmp_val == 0,
+                "!=": cmp_val != 0,
+                ">=": cmp_val >= 0,
+                "<=": cmp_val <= 0,
+                ">": cmp_val > 0,
+                "<": cmp_val < 0,
+            }[op]
+    except ValueError as exc:
+        sys.exit(f"packaging is required to evaluate dependency {spec}: {exc}")
+    if not ok:
+        sys.exit(f"Unsatisfied dependency {spec} (installed {installed})")
+
+
+for spec in sys.argv[1:]:
+    try:
+        from packaging.requirements import Requirement
+    except ImportError:
+        if ";" in spec or " @ " in spec:
+            sys.exit(f"packaging is required to evaluate dependency {spec}")
+        parts = re.split(r"(?=[<>=!~])", spec, maxsplit=1)
+        name = parts[0].split("[", 1)[0].strip()
+        specifier = parts[1].strip() if len(parts) > 1 else ""
+        installed = version(name)
+        if specifier:
+            for clause in specifier.split(","):
+                _check_clause_stdlib(installed, clause, spec)
+    else:
+        req = Requirement(spec)
+        installed = version(req.name)
+        if req.specifier and installed not in req.specifier:
+            sys.exit(f"Unsatisfied dependency {spec} (installed {installed})")
+"""
+
 
 class EnvironmentPreparationError(RuntimeError):
     """Raised when required binaries, profiles, or packages cannot be resolved."""
@@ -330,20 +413,7 @@ def prepare_environment(
                     if name in resolved_binaries:
                         resolved_binaries[name] = str(local)
             python = resolved_binaries.get("python") or resolved_binaries["python3"]
-            check([python, "-c", """import sys
-from importlib.metadata import version
-for spec in sys.argv[1:]:
-    try:
-        from packaging.requirements import Requirement
-    except ImportError:
-        import re
-        version(re.split('[<>=!~\\[]', spec)[0].strip())
-    else:
-        req = Requirement(spec)
-        if req.specifier and version(req.name) not in req.specifier:
-            sys.exit('Unsatisfied dependency ' + spec)
-        version(req.name)
-""", *py_pkgs.values()])
+            check([python, "-c", _PYTHON_DEP_CHECK_SCRIPT, *py_pkgs.values()])
         if r_pkgs:
             rscript = resolved_binaries["Rscript"]
             if apply and (root / "renv.lock").is_file():
