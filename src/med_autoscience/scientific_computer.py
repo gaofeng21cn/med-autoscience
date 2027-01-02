@@ -34,7 +34,12 @@ from typing import Any, Callable, Mapping, Sequence
 import uuid
 import xml.etree.ElementTree as ET
 
-from med_autoscience.env_runner import _atomic_write_json, _validate_cap_allow, run_in_environment
+from med_autoscience.env_runner import (
+    _atomic_write_json,
+    _validate_cap_allow,
+    run_in_environment,
+    validate_execution_options,
+)
 from med_autoscience.research_codemode import (
     PHI_SCANNER_VERSION,
     PhiRedactionError,
@@ -306,6 +311,8 @@ def build_sandbox_command(
     """Assemble `opl-fleet run` invocation enforcing Display zero-raw-mount decoupling."""
     if stage_phase not in {"analysis", "display", "codemode"}:
         raise ValueError(f"Unsupported stage_phase: {stage_phase}")
+    if isolation_mode not in {"sandbox", "microvm"}:
+        raise ValueError("build_sandbox_command requires isolation_mode in {'sandbox', 'microvm'}.")
     if stage_phase == "display" and network_mode != "none":
         raise ValueError("Display phase must run with --network none.")
     validated_cap_allow = _validate_cap_allow(cap_allow)
@@ -685,6 +692,15 @@ def execute_native_command(
     timeout_ms: int | None = None,
 ) -> dict[str, Any]:
     """Delegate execution through `env_runner.run_in_environment` with Scientific Computer receipt fields."""
+    validate_execution_options(
+        execution_backend=execution_backend,
+        isolation_mode=isolation_mode,
+        network_mode=network_mode,
+        mount_ro=mount_ro,
+        mount_rw=mount_rw,
+        cap_allow=cap_allow,
+        cap_max_requests=cap_max_requests,
+    )
     if execution_backend == "sandbox" and shutil.which("opl-fleet") is None:
         raise FileNotFoundError("opl-fleet CLI not found for sandbox backend.")
     return run_in_environment(

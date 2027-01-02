@@ -446,6 +446,8 @@ def test_env_runner_sandbox_validation_fail_closed(
     monkeypatch.setattr(env_runner, "prepare_environment", _must_not_run)
 
     invalid_api_cases: list[dict[str, object]] = [
+        {"execution_backend": "native", "isolation_mode": "microvm"},
+        {"execution_backend": "native", "isolation_mode": "sandbox"},
         {"execution_backend": "native", "mount_ro": [f"{tmp_path}:/data/raw"]},
         {"execution_backend": "native", "mount_rw": [f"{tmp_path}:/work/out"]},
         {"execution_backend": "sandbox", "network_mode": "none", "cap_allow": ["tts.zh"]},
@@ -468,6 +470,7 @@ def test_env_runner_sandbox_validation_fail_closed(
             env_runner.run_in_environment(["python3", "x.py"], artifact_root=tmp_path, **kwargs)  # type: ignore[arg-type]
 
     invalid_cli_cases = [
+        ["run", "--artifact-root", str(tmp_path), "--backend", "native", "--isolation", "microvm", "--", "echo", "hi"],
         ["run", "--artifact-root", str(tmp_path), "--backend", "native", "--mount-ro", f"{tmp_path}:/data/raw", "--", "echo", "hi"],
         ["run", "--artifact-root", str(tmp_path), "--backend", "sandbox", "--network", "none", "--cap-allow", "tts.zh", "--", "echo", "hi"],
         ["run", "--artifact-root", str(tmp_path), "--backend", "sandbox", "--network", "gateway-only", "--cap-allow", "", "--", "echo", "hi"],
@@ -552,6 +555,13 @@ def test_execute_native_command_sandbox_forwarding(
     ]
 
     monkeypatch.setattr("med_autoscience.scientific_computer.shutil.which", lambda _name: None)
+    with pytest.raises(ValueError, match="mount_ro"):
+        execute_native_command(
+            ["python3", "step.py"],
+            artifact_root=tmp_path,
+            execution_backend="sandbox",
+            mount_ro=("/bad",),
+        )
     with pytest.raises(FileNotFoundError, match="opl-fleet"):
         execute_native_command(
             ["python3", "step.py"],
@@ -577,6 +587,14 @@ def test_build_sandbox_command_cap_allow_validation(tmp_path: Path) -> None:
     assert cmd[cmd.index("--cap-allow") + 1] == "llm.rp_local,tts.zh"
     assert cmd[cmd.index("--cap-max-requests") + 1] == "10"
 
+    with pytest.raises(ValueError, match="isolation_mode"):
+        build_sandbox_command(
+            stage_phase="analysis",
+            workspace=ws,
+            analysis_hash=ahash,
+            command=["python3", "a.py"],
+            isolation_mode="native",
+        )
     with pytest.raises(ValueError, match="Display phase"):
         build_sandbox_command(
             stage_phase="display",

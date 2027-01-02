@@ -550,6 +550,36 @@ def _parse_cap_allow_cli(raw: str) -> tuple[str, ...]:
     return tuple(parts)
 
 
+def validate_execution_options(
+    *,
+    execution_backend: str = "native",
+    isolation_mode: str = "native",
+    network_mode: str = "none",
+    mount_ro: Sequence[str] = (),
+    mount_rw: Sequence[str] = (),
+    cap_allow: Sequence[str] = (),
+    cap_max_requests: int | None = None,
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...], str]:
+    validated_mount_ro = _validate_mount_specs(mount_ro, "mount_ro")
+    validated_mount_rw = _validate_mount_specs(mount_rw, "mount_rw")
+    validated_cap_allow = _validate_cap_allow(cap_allow)
+
+    if execution_backend == "native" and isolation_mode != "native":
+        raise ValueError("isolation_mode must be 'native' when execution_backend='native'.")
+    if (validated_mount_ro or validated_mount_rw) and execution_backend != "sandbox":
+        raise ValueError("mount_ro/mount_rw require execution_backend='sandbox'.")
+    if validated_cap_allow and (execution_backend != "sandbox" or network_mode != "gateway-only"):
+        raise ValueError("cap_allow requires execution_backend='sandbox' and network_mode='gateway-only'.")
+    if cap_max_requests is not None:
+        if not validated_cap_allow:
+            raise ValueError("cap_max_requests requires cap_allow.")
+        if isinstance(cap_max_requests, bool) or not isinstance(cap_max_requests, int) or not (1 <= cap_max_requests <= 10000):
+            raise ValueError("cap_max_requests must be in 1..=10000.")
+
+    effective_isolation = isolation_mode if (execution_backend != "sandbox" or isolation_mode != "native") else "sandbox"
+    return validated_mount_ro, validated_mount_rw, validated_cap_allow, effective_isolation
+
+
 def run_in_environment(
     command: Sequence[str],
     *,
@@ -578,21 +608,15 @@ def run_in_environment(
     if not command:
         raise ValueError("run_in_environment requires a non-empty command sequence.")
 
-    validated_mount_ro = _validate_mount_specs(mount_ro, "mount_ro")
-    validated_mount_rw = _validate_mount_specs(mount_rw, "mount_rw")
-    validated_cap_allow = _validate_cap_allow(cap_allow)
-
-    if (validated_mount_ro or validated_mount_rw) and execution_backend != "sandbox":
-        raise ValueError("mount_ro/mount_rw require execution_backend='sandbox'.")
-    if validated_cap_allow and (execution_backend != "sandbox" or network_mode != "gateway-only"):
-        raise ValueError("cap_allow requires execution_backend='sandbox' and network_mode='gateway-only'.")
-    if cap_max_requests is not None:
-        if not validated_cap_allow:
-            raise ValueError("cap_max_requests requires cap_allow.")
-        if isinstance(cap_max_requests, bool) or not isinstance(cap_max_requests, int) or not (1 <= cap_max_requests <= 10000):
-            raise ValueError("cap_max_requests must be in 1..=10000.")
-
-    effective_isolation = isolation_mode if (execution_backend != "sandbox" or isolation_mode != "native") else "sandbox"
+    validated_mount_ro, validated_mount_rw, validated_cap_allow, effective_isolation = validate_execution_options(
+        execution_backend=execution_backend,
+        isolation_mode=isolation_mode,
+        network_mode=network_mode,
+        mount_ro=mount_ro,
+        mount_rw=mount_rw,
+        cap_allow=cap_allow,
+        cap_max_requests=cap_max_requests,
+    )
 
     root = artifact_root.resolve()
     prepared = prepare_environment(
