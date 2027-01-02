@@ -2,7 +2,6 @@ compatible_agents:
   - Codex
   - Claude Code
   - OpenClaw
-stage_native_semantic_pack_ref: agent/stages/stage_native_semantic_pack.yaml#/stage_native_semantic_pack
 progress_first_jit_affordance_policy:
   applies_to_routes:
     - scout
@@ -15,7 +14,6 @@ progress_first_jit_affordance_policy:
     - finalize
     - decision
     - journal-resolution
-  source_ref: agent/stages/stage_native_semantic_pack.yaml#/stage_native_semantic_pack/progress_enhancement
   route_obligation: Co-Scientist-style generation, tournament, critique, memory, strategy retrospective, and prefetch are current-owner-native JIT affordances. They are available to the ordinary route, are not default route motions, and auto-run only when the current owner action, owner route, route-back, typed blocker, reviewer gate, or stop-loss decision explicitly declares or implicitly requires the ref family, repair context, briefing, or arbitration for the current delta shape.
   allowed_outputs:
     - ranked_next_owner_delta_refs_advisory
@@ -46,7 +44,6 @@ progress_first_jit_affordance_policy:
     - missing JIT affordance refs cannot block route entry, route closeout, quality gate replay, or owner handoff
     - repeated affordance disagreement must route to the declared next owner, typed blocker, human gate, or stop-loss instead of starting another advisory loop
 ordinary_progress_handoff_policy:
-  source_ref: contracts/stage_run_kernel_profile.json#/ordinary_progress_handoff
   default_progress_root: decisive_codex_attempt_selected_stage_goal
   stage_goal_source: decisive_codex_attempt_stage_prompt_plus_any_prior_stage_result
   semantic_route_decision_owner: decisive_codex_attempt
@@ -88,18 +85,6 @@ ordinary_progress_handoff_policy:
       - memory_accept_reject
       - production_ready
       - physical_delete
-  # Progress-first quality-loop foldback:
-  # Review/repair budget exhaustion is not a default safe stop-loss. It must
-  # trigger a Codex route decision. `fatal_blocker` is reserved for unavailable
-  # executors, wrong-target identity/currentness, authority/safety/permission,
-  # irreversible actions, or explicit human decisions. Negative/null results,
-  # zero output, quality failure, missing format/receipt, and budget exhaustion
-  # are never fatal; preserve their lineage and advance, repeat, reverse, skip,
-  # or route back with a diagnostic or CarryForwardRiskReceipt.
-  # CarryForwardRiskReceipt fields and MAS/OPL authority boundary are specified
-  # in docs/runtime/progress_first_quality_loop.md. This comment is
-  # intentionally non-payload to avoid changing packaged contract mirrors while
-  # this docs lane cannot update src/** resources.
   artifact_tier_policy:
     tiers:
       - T0_progress_delta
@@ -787,21 +772,21 @@ modes:
     preconditions:
       - workspace/profile available
     lightweight_scope: none
-    managed_entry_actions:
+    managed_entry_actions: &default_managed_entry_actions
       - doctor
       - bootstrap
       - request-opl-stage-attempt
     lightweight_routes: []
-    managed_routes:
+    managed_routes: &default_managed_routes
       - scout
       - idea
       - write
       - finalize
-    startup_boundary_gated_routes:
+    startup_boundary_gated_routes: &default_startup_boundary_gated_routes
       - baseline
       - experiment
       - analysis-campaign
-    governance_routes:
+    governance_routes: &default_governance_routes
       - decision
     auxiliary_routes:
       - journal-resolution
@@ -812,23 +797,12 @@ modes:
     preconditions:
       - workspace/profile available
     lightweight_scope: early evidence framing
-    managed_entry_actions:
-      - doctor
-      - bootstrap
-      - request-opl-stage-attempt
+    managed_entry_actions: *default_managed_entry_actions
     lightweight_routes:
       - scout
-    managed_routes:
-      - scout
-      - idea
-      - write
-      - finalize
-    startup_boundary_gated_routes:
-      - baseline
-      - experiment
-      - analysis-campaign
-    governance_routes:
-      - decision
+    managed_routes: *default_managed_routes
+    startup_boundary_gated_routes: *default_startup_boundary_gated_routes
+    governance_routes: *default_governance_routes
     auxiliary_routes: []
     upgrade_triggers:
       - hypothesis viability confirmed
@@ -838,24 +812,13 @@ modes:
     preconditions:
       - workspace/profile available
     lightweight_scope: route selection and study framing
-    managed_entry_actions:
-      - doctor
-      - bootstrap
-      - request-opl-stage-attempt
+    managed_entry_actions: *default_managed_entry_actions
     lightweight_routes:
       - idea
       - decision
-    managed_routes:
-      - scout
-      - idea
-      - write
-      - finalize
-    startup_boundary_gated_routes:
-      - baseline
-      - experiment
-      - analysis-campaign
-    governance_routes:
-      - decision
+    managed_routes: *default_managed_routes
+    startup_boundary_gated_routes: *default_startup_boundary_gated_routes
+    governance_routes: *default_governance_routes
     auxiliary_routes: []
     upgrade_triggers:
       - experiment execution approved
@@ -865,22 +828,15 @@ modes:
     preconditions:
       - workspace/profile available
     lightweight_scope: pathway adjustment and stop-loss
-    managed_entry_actions:
-      - doctor
-      - bootstrap
-      - request-opl-stage-attempt
+    managed_entry_actions: *default_managed_entry_actions
     lightweight_routes:
       - decision
     managed_routes:
       - scout
       - write
       - finalize
-    startup_boundary_gated_routes:
-      - baseline
-      - experiment
-      - analysis-campaign
-    governance_routes:
-      - decision
+    startup_boundary_gated_routes: *default_startup_boundary_gated_routes
+    governance_routes: *default_governance_routes
     auxiliary_routes: []
     upgrade_triggers:
       - major direction change approved
@@ -890,18 +846,14 @@ modes:
     preconditions:
       - workspace/profile available
     lightweight_scope: manuscript and delivery packaging
-    managed_entry_actions:
-      - doctor
-      - bootstrap
-      - request-opl-stage-attempt
+    managed_entry_actions: *default_managed_entry_actions
     lightweight_routes:
       - write
     managed_routes:
       - write
       - finalize
     startup_boundary_gated_routes: []
-    governance_routes:
-      - decision
+    governance_routes: *default_governance_routes
     auxiliary_routes:
       - journal-resolution
     upgrade_triggers:
@@ -926,8 +878,7 @@ modes:
       - write
       - finalize
     startup_boundary_gated_routes: []
-    governance_routes:
-      - decision
+    governance_routes: *default_governance_routes
     auxiliary_routes:
       - journal-resolution
     upgrade_triggers:
