@@ -502,6 +502,8 @@ def run_geometry_audit(
     svg_path: Path,
     sidecar_path: Path | None = None,
     png_path: Path | None = None,
+    pdf_path: Path | None = None,
+    pdf_ref: str | None = None,
     max_auto_repair_rounds: int = 2,
     round_index: int = 0,
 ) -> dict[str, Any]:
@@ -512,6 +514,8 @@ def run_geometry_audit(
             svg_path=svg_path,
             sidecar_path=sidecar_path,
             png_path=png_path,
+            pdf_path=pdf_path,
+            pdf_ref=pdf_ref,
             max_auto_repair_rounds=max_auto_repair_rounds,
             round_index=round_index,
         )

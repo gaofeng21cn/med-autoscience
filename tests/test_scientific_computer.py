@@ -643,3 +643,35 @@ def test_build_sandbox_command_cap_allow_validation(tmp_path: Path) -> None:
                 cap_allow=["tts.zh"],
                 cap_max_requests=bad_max,
             )
+
+
+def test_real_cohort_veteran_container_e2e_optional(tmp_path: Path) -> None:
+    """Docker-gated real VA Lung Cancer cohort E2E (skips cleanly in CI without Docker/opt-in)."""
+    import os
+    import shutil
+    import sys
+
+    if os.environ.get("OPL_RUN_DOCKER_E2E") != "1":
+        pytest.skip("Set OPL_RUN_DOCKER_E2E=1 to run container-backed real cohort E2E.")
+    if shutil.which("docker") is None or shutil.which("opl-fleet") is None:
+        pytest.skip("docker and opl-fleet are required for real cohort container E2E.")
+
+    scripts_dir = Path(__file__).resolve().parents[1] / "scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    import run_real_cohort_scientific_computer_e2e as e2e_mod
+
+    biomed_image = os.environ.get("OPL_SCI_BIOMED_IMAGE", e2e_mod.DEFAULT_BIOMED_IMAGE)
+    core_image = os.environ.get("OPL_SCI_CORE_IMAGE", e2e_mod.DEFAULT_CORE_IMAGE)
+    summary = e2e_mod.run_e2e(
+        output_root=tmp_path / "veteran_e2e",
+        biomed_image=biomed_image,
+        core_image=core_image,
+        skip_gateway=not bool(os.environ.get("OPL_FLEET_GATEWAY_BRIDGE_URL")),
+    )
+    assert summary["stage2_display"]["status"] == "pass"
+    assert summary["stage2_display"]["bbox_source"] == "svg_fontconfig"
+    assert summary["stage2_display"]["confirmed_blank_pages"] == []
+    assert summary["stage2_display"]["authority"] is False
+    assert summary["stage3_early_cutoff"]["analysis_cache_hit"] is True
+    assert summary["stage3_early_cutoff"]["panel_data_sha256_identical"] is True

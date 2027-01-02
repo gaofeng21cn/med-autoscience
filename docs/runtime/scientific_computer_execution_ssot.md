@@ -2,7 +2,7 @@
 
 Owner: `MedAutoScience`
 Purpose: `mas_scientific_computer_execution_blueprint`
-State: `active_runtime_baseline`（Stage 1 PR `#77`、Stage 2 PR `#78` 与 `--backend sandbox` 挂载/令牌收尾已落地源码基线；真实容器镜像渲染、`:18945` 网关联调与真实队列实测见 §8 下一阶段计划）
+State: `real_cohort_container_e2e_verified`（Stage 1 PR `#77`、Stage 2 PR `#78` 与 `--backend sandbox` 挂载/令牌收尾已落地源码基线；本阶段已完成 `opl-sci-{core,biomed,slides}` 不可变双架构镜像消费、`scripts/run_real_cohort_scientific_computer_e2e.py` 真实公开队列 `R survival::veteran`（`n=137`）无网容器全链路 E2E、Early Cutoff 缓存复用与 `:18946` 受控网桥 `gateway-only` 实测；见 §7.1 与 §8）
 Machine boundary: 当前可执行真相归 `contracts/runtime_environment_requirements.json`、`src/med_autoscience/env_runner.py`、`src/med_autoscience/scientific_computer.py`、`src/med_autoscience/research_codemode.py`、`mas-scholar-skills/packs/medical-display-core/renderer_dependency_profile.json` 与真实运行 receipt。本文档不签发医学结论、PHI 合规证明、视觉审阅 verdict 或投稿/出版授权。
 
 本文定义 **MedAutoScience (MAS)** 落地 `OPL Scientific Computer`（`opl.scientific_computer.v1`，见 `one-person-lab/docs/specs/scientific-agent-computer.md`）的运行规范与后续演进基线，连接 `opl-flow`（`opl-fleet run` 隔离执行与 `:18945` 网关能力令牌）和 `med-scholar-skills`（分层科学镜像与 `geometry_audit.v1` 确定性几何审计）。
@@ -16,9 +16,9 @@ Machine boundary: 当前可执行真相归 `contracts/runtime_environment_requir
 | `scientific_computer.py` 核心运行时 | **已落地**（PR `#78` + 本次收尾） | `src/med_autoscience/scientific_computer.py`：`ScientificWorkspace` 四层目录、`compute_cache_key()` Early Cutoff 缓存、`build_panel_data_v1()`、`WarmPythonKernelPool`（600s 空闲驱逐与单次命名空间隔离）、`build_sandbox_command()`（Display 禁止挂载 `/data/raw` 与禁止 `cap_allow`）、`execute_native_command()`（透传 `mount_ro`/`mount_rw`/`cap_allow`/`cap_max_requests`）及 `run_geometry_audit()`（优先调用 `med-scholar-skills/geometry_audit.py`，回退纯标准库 SVG 审计并支持 `<= 2` 轮自动修复） |
 | `research_codemode.py` 批量探索与 PHI 闸门 | **已落地**（PR `#78`） | `src/med_autoscience/research_codemode.py`：只读 CSV 探索、`inspect_cohort()`/`profile_missingness()`/`build_table1_summary()`（默认 `max_bytes = 65536` 与最小单元格抑制 `< 5`）及 `assert_panel_data_deidentified()` Fail-Closed PHI 校验 |
 | 合成临床队列与边界回归测试 | **已落地**（PR `#78` + 本次收尾） | `tests/test_scientific_computer.py`：覆盖 Early Cutoff 命中/失效、`/data/raw` 只读与 PHI 阻断、`WarmPythonKernelPool` 隔离与驱逐、Display `geometry_audit.v1` 自动修复、`env_runner` & `execute_native_command` `--backend sandbox` 参数透传与 Fail-Closed 负测 |
-| `opl-sci-biomed` 真实容器无网渲染 | **待落地（下一阶段）** | 消费 `med-scholar-skills` 发布的 `opl-sci-biomed` 双架构（`linux/amd64` + `linux/arm64`）OCI 镜像，替换桩测跑通真实容器内无网 R/Python 渲染与镜像内 PyMuPDF 72dpi 光栅化/`fontconfig` 审计 |
-| `:18945` 网关 `fleet_burst` 与 `oplcap_<hex>` 实测 | **待落地（下一阶段）** | 对接本机上线后的 `opl-fleet-core` `:18945` 网关，在 `--network gateway-only` 下验证 `oplcap_<hex>` 令牌签发/剥离代注、请求配额与跨节点 `fleet_burst` 溢出 |
-| 真实研究队列端到端 E2E 实测 | **待落地（下一阶段）** | 在脱敏真实研究队列（非合成夹具）上完成 `Analysis -> panel_data.v1 -> Display -> geometry_audit.v1` 完整运行账本与 MAS owner receipt 验收 |
+| `opl-sci-biomed` 真实容器无网渲染 | **已落地** | `scripts/run_real_cohort_scientific_computer_e2e.py` 消费 `ghcr.io/gaofeng21cn/opl-sci-biomed@sha256:0bfb74e284982c66bd5c661431e023192536999cd1f86892488c35ba6da21bba` 在 `--isolation sandbox --network none --read-only` 下完成 R/Python 渲染、容器内 `svg_fontconfig` + PyMuPDF 72 dpi 光栅化几何审计（`status: "pass"`、`confirmed_blank_pages: []`、`authority: false`） |
+| 网关 `gateway-only` 与 `oplcap_<hex>` 实测 | **已落地（受控网桥实测）** | 通过 `env_runner.run_in_environment(..., execution_backend="sandbox", network_mode="gateway-only", cap_allow=("tts.zh",), cap_max_requests=2)` 与 `opl-sci-core@sha256:88d0c685bd22651674985a59b621aaa5b1117ed19744f2b77acdc10e2e93022a` 完成实测：`oplcap_` 自动注入、越权能力返回 `403 cap_token_scope_denied`、退出自动撤销、回执零令牌明文泄漏 |
+| 真实公开队列端到端 E2E 实测 | **已落地（`R survival::veteran`, `n=137`）** | 公开去标识临床试验队列完成 `Analysis -> panel_data.v1 (verified_deidentified) -> Display (lancet) -> Early Cutoff Display (nejm, analysis_cache_hit: true)` 闭环（零 PHI）；真实私有医院队列与跨节点 `fleet_burst` 溢出仍按项目授权边界另行推进 |
 
 ## 1. 模块现状与职责边界
 
@@ -181,13 +181,23 @@ analysis_hash = "sha256:" + sha256(canonical_json(cache_key))
 
 真实容器镜像、`:18945` 网关令牌与真实研究队列的实机联动验收见 §8。
 
-## 8. 下一阶段计划与落地方案
+## 7.1 真实公开队列容器端到端验收（`R survival::veteran`, `n=137`）
+
+`scripts/run_real_cohort_scientific_computer_e2e.py`（配合 `tests/test_scientific_computer.py` 中 `OPL_RUN_DOCKER_E2E=1` 门控测试，CI 无 Docker 时自动跳过）在公开去标识 VA Lung Cancer Study 队列（零 PHI）上完成以下 4 阶段实机验证：
+
+1. **Stage 1 Analysis（`--isolation sandbox --network none`，`opl-sci-biomed@sha256:0bfb74e284982c66bd5c661431e023192536999cd1f86892488c35ba6da21bba`）**：仅挂载 `/data/raw:ro`、`/work/derived/<analysis_hash>:rw` 与 `/work/scratch:rw`，运行 `research_codemode` 与 R `survival`（KM、log-rank、Cox HR 与组织学亚组），输出 `panel_data.json`（`verified_deidentified`、`row_level_exposed: false`）与 `analysis_manifest.json`（`analysis_cache_hit: false`）。
+2. **Stage 2 Display（`--network none`，零 `/data/raw` 挂载、`/work/derived/<analysis_hash>:ro`）**：使用 R `ggplot2` + `ggsci`（`lancet`）+ `patchwork` + `svglite` 输出 PDF/SVG/PNG 与 `layout_sidecar.json`；容器内 `geometry_audit.py` 输出 `status: "pass"`、`bbox_source: "svg_fontconfig"`、`pdf_raster_backend: "pymupdf_72dpi"`、`confirmed_blank_pages: []`、`authority: false`。
+3. **Stage 3 Early Cutoff**：仅切换配色（`lancet` → `nejm`）与标题并重跑 Display，确认 `analysis_cache_hit: true`、Analysis 未重算、`panel_data_sha256` 完全一致，并落盘完整 `execution.receipt.json`。
+4. **Stage 4 Gateway-only（`opl-sci-core@sha256:88d0c685bd22651674985a59b621aaa5b1117ed19744f2b77acdc10e2e93022a`）**：经受控网桥验证 `--cap-allow tts.zh --cap-max-requests 2` 注入 `oplcap_` 作用域令牌、允许能力通过令牌鉴权（下游未在线返回 `503` 而非 `401/403`）、越权能力返回 `403 cap_token_scope_denied`、容器退出自动撤销且回执零明文令牌泄漏。
+
+> 注：`env_runner._validate_mount_specs()` 现同步支持 `:/` 边界切分，兼容容器内含冒号的不可变路径 `/work/derived/sha256:<hex>`。
+
+## 8. 后续演进计划
 
 | 阶段事项 | 落地方案与跨仓依赖 | 验收退出条件（对齐 `mas-ideal-state-gap-plan.md`） |
 | --- | --- | --- |
-| **1. 消费 `opl-sci-biomed` 双架构镜像跑通真实容器无网渲染** | 消费 `med-scholar-skills` 通过 `docker buildx` 构建并推送的 `opl-sci-biomed`（`linux/amd64` + `linux/arm64`）多架构 OCI 镜像（含 `libtiff6` 修复与摘要锁定）；在 `env_runner` / `scientific_computer` 的 `--backend sandbox --network none --image-profile opl-sci-biomed` 路径上以真实容器替换 `subprocess.run` 桩测，执行 R/Python 渲染并在容器内触发 `med-scholar-skills` 的 PyMuPDF 72dpi 光栅化与 `fontconfig` 精确几何审计。 | 真实容器 `--network none` 下生成 `PDF`/`SVG`/`PNG` 与 `geometry_audit.json`；回执记录镜像 digest 与真实容器 `exit_code == 0`；Display 容器挂载表确认零 `/data/raw`。 |
-| **2. 对接本机 `:18945` `opl-fleet-core` 网关验证 `fleet_burst` 与 `oplcap_<hex>`** | 本机上线 `opl-flow` `opl-fleet-core` `:18945` 网关（按需启用 `--gateway-bridge-listen`）后，验证 MAS `fleet_burst` 与 `build_sandbox_command(..., network_mode="gateway-only", cap_allow=..., cap_max_requests=...)` 链路：确认 `opl-fleet` 代签并剥离 `oplcap_<64-hex>` 短时能力令牌、请求配额按 `cap_max_requests` 强制截止，且沙箱内零主密钥注入、未脱敏原始临床数据严禁溢出 Tier 3。 | `opl-fleet run --network gateway-only --cap-allow ... --cap-max-requests ...` 实机回执通过；令牌撤销与超配额阻断在网关侧可观测；收据中零令牌明文泄漏。 |
-| **3. 真实研究队列端到端 E2E 实测** | 在严格脱敏后的真实医学研究队列（受 `research_codemode` PHI 闸门与最小单元格计数约束保护，不与合成测试夹具混淆）上执行完整 `Analysis -> panel_data.v1 -> Display -> geometry_audit.v1` 闭环，检验 Early Cutoff 跨次改图复用、真实 R/Python 绘图输出与 `mas-ideal-state-gap-plan.md` 要求的 StageRun/Attempt 及 MAS owner receipt 留痕。 | 真实脱敏队列产生完整 `panel_data.json`（`verified_deidentified`）、真实渲染图表与 `geometry_audit.v1` 报告、完整运行账本与 MAS owner receipt。 |
+| **1. 跨节点 `fleet_burst` GPU/大内存溢出实测** | 在受控网桥与 `opl-flow` 调度节点均在线的环境中实测 `--backend fleet_burst` 作业溢出、配额截止与撤销可观测性。 | 跨节点 `fleet_burst` 作业完成端到端回执、零主密钥入沙箱且未脱敏数据零外泄。 |
+| **2. 授权私有临床队列与完整 StageRun/Attempt 验收** | 在获授权且通过 `research_codemode` PHI 闸门的私有医学队列上运行同一闭环，对接 `mas-ideal-state-gap-plan.md` 要求的 StageRun/Attempt 与 MAS owner receipt。 | 真实研究队列形成完整账本、`panel_data.v1`（`verified_deidentified`）、图表交付物与 owner receipt。 |
 
 ## 相关文档
 

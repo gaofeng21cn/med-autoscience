@@ -514,7 +514,11 @@ def _validate_mount_specs(specs: Sequence[str], flag_name: str) -> tuple[str, ..
             raise ValueError(f"{flag_name} entry contains forbidden newline or NUL byte.")
         if ":" not in raw:
             raise ValueError(f"{flag_name} entry '{raw}' must use '<host>:<container>' format.")
-        host_part, container_part = raw.rsplit(":", 1)
+        if ":/" in raw:
+            host_part, dst_tail = raw.rsplit(":/", 1)
+            container_part = "/" + dst_tail
+        else:
+            host_part, container_part = raw.rsplit(":", 1)
         if not host_part.strip() or not container_part.strip():
             raise ValueError(f"{flag_name} entry '{raw}' must have non-empty host and container segments.")
         validated.append(raw)
