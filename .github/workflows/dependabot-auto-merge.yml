@@ -1,18 +1,21 @@
 name: Dependabot Auto-Merge
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions: {}
 
 concurrency:
-  group: dependabot-automerge-${{ github.event.pull_request.number }}
+  group: dependabot-automerge-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: true
 
 jobs:
   automerge:
-    if: github.actor == 'dependabot[bot]'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
     permissions:
       contents: write
       pull-requests: write
@@ -21,6 +24,5 @@ jobs:
     uses: gaofeng21cn/opl-release/.github/workflows/reusable-dependabot-automerge.yml@0773ea39c8915083e262623f99e51ed938d8b246
     with:
       runner: ubuntu-slim
-      pr_number: "${{ github.event.pull_request.number }}"
-      head_sha: "${{ github.event.pull_request.head.sha }}"
-      wait_for_checks: true
+      head_sha: "${{ github.event.workflow_run.head_sha }}"
+      wait_for_checks: false
