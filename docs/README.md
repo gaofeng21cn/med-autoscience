@@ -20,6 +20,7 @@ Machine boundary: 文档导航与维护约定不生成机器状态、医学结�
 | Study 四态生命周期与唤醒门禁 | [Study 生命周期控制](./source/study_lifecycle_control.md) |
 | 医学数据资产 4-Plane 与保留分账 | [数据资产目标模型](./source/medical_data_asset_target_operating_model.md) |
 | MAS/OPL Runtime 边界、Handler 与保留分工 | [Runtime 边界](./runtime/runtime_boundary.md) |
+| Scientific Computer 执行、Early Cutoff 与 `panel_data.v1` 蓝图 | [Scientific Computer SSOT](./runtime/scientific_computer_execution_ssot.md) |
 | 六 Stage、Decisive Attempt 路由与质量循环 | [Stage / Route / Handoff](./runtime/stage_route_handoff_standard.md) |
 | Review Scope Currentness v2 与修订消费绑定 | [质量循环与 Currentness](./runtime/progress_first_quality_loop.md) |
 | 文献/引用完整性与投稿资源边界 | [Research Integrity Layer](./runtime/research_integrity_layer.md) |
