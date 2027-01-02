@@ -34,7 +34,7 @@ from typing import Any, Callable, Mapping, Sequence
 import uuid
 import xml.etree.ElementTree as ET
 
-from med_autoscience.env_runner import _atomic_write_json, run_in_environment
+from med_autoscience.env_runner import _atomic_write_json, _validate_cap_allow, run_in_environment
 from med_autoscience.research_codemode import (
     PHI_SCANNER_VERSION,
     PhiRedactionError,
@@ -300,12 +300,25 @@ def build_sandbox_command(
     image_profile: str = DEFAULT_IMAGE_PROFILE,
     isolation_mode: str = "sandbox",
     network_mode: str = "none",
+    cap_allow: Sequence[str] = (),
+    cap_max_requests: int | None = None,
 ) -> list[str]:
     """Assemble `opl-fleet run` invocation enforcing Display zero-raw-mount decoupling."""
     if stage_phase not in {"analysis", "display", "codemode"}:
         raise ValueError(f"Unsupported stage_phase: {stage_phase}")
     if stage_phase == "display" and network_mode != "none":
         raise ValueError("Display phase must run with --network none.")
+    validated_cap_allow = _validate_cap_allow(cap_allow)
+    if validated_cap_allow:
+        if stage_phase == "display":
+            raise ValueError("Display phase must not declare cap_allow.")
+        if isolation_mode == "native" or network_mode != "gateway-only":
+            raise ValueError("cap_allow requires non-native isolation and network_mode='gateway-only'.")
+    if cap_max_requests is not None:
+        if not validated_cap_allow:
+            raise ValueError("cap_max_requests requires non-empty cap_allow.")
+        if isinstance(cap_max_requests, bool) or not isinstance(cap_max_requests, int) or not (1 <= cap_max_requests <= 10000):
+            raise ValueError("cap_max_requests must be in 1..=10000.")
     derived_host = workspace.derived_dir(analysis_hash).resolve()
     cmd = [
         "opl-fleet",
@@ -328,6 +341,10 @@ def build_sandbox_command(
         cmd.extend(["--mount-ro", f"{derived_host}:/work/derived/{analysis_hash}"])
         cmd.extend(["--mount-rw", f"{workspace.figures_dir.resolve()}:/work/figures"])
     cmd.extend(["--mount-rw", f"{workspace.scratch_dir.resolve()}:/work/scratch"])
+    if validated_cap_allow:
+        cmd.extend(["--cap-allow", ",".join(validated_cap_allow)])
+    if cap_max_requests is not None:
+        cmd.extend(["--cap-max-requests", str(cap_max_requests)])
     cmd.append("--")
     cmd.extend(command)
     return cmd
@@ -656,6 +673,10 @@ def execute_native_command(
     isolation_mode: str = "native",
     network_mode: str = "none",
     image_profile: str | None = None,
+    mount_ro: Sequence[str] = (),
+    mount_rw: Sequence[str] = (),
+    cap_allow: Sequence[str] = (),
+    cap_max_requests: int | None = None,
     analysis_cache_hit: bool | None = None,
     panel_data_sha256: str | None = None,
     analysis_hash: str | None = None,
@@ -673,6 +694,10 @@ def execute_native_command(
         isolation_mode=isolation_mode,
         network_mode=network_mode,
         image_profile=image_profile,
+        mount_ro=mount_ro,
+        mount_rw=mount_rw,
+        cap_allow=cap_allow,
+        cap_max_requests=cap_max_requests,
         analysis_cache_hit=analysis_cache_hit,
         panel_data_sha256=panel_data_sha256,
         analysis_hash=analysis_hash,

@@ -501,6 +501,55 @@ if (length(missing)) stop(paste("Missing R packages", paste(missing, collapse=",
     )
 
 
+def _validate_mount_specs(specs: Sequence[str], flag_name: str) -> tuple[str, ...]:
+    if isinstance(specs, (str, bytes)):
+        raise ValueError(f"{flag_name} must be a sequence of '<host>:<container>' strings.")
+    validated: list[str] = []
+    for raw in specs:
+        if not isinstance(raw, str):
+            raise ValueError(f"{flag_name} entries must be strings.")
+        if not raw or not raw.strip():
+            raise ValueError(f"{flag_name} entry must be non-empty.")
+        if "\n" in raw or "\r" in raw or "\x00" in raw:
+            raise ValueError(f"{flag_name} entry contains forbidden newline or NUL byte.")
+        if ":" not in raw:
+            raise ValueError(f"{flag_name} entry '{raw}' must use '<host>:<container>' format.")
+        host_part, container_part = raw.rsplit(":", 1)
+        if not host_part.strip() or not container_part.strip():
+            raise ValueError(f"{flag_name} entry '{raw}' must have non-empty host and container segments.")
+        validated.append(raw)
+    return tuple(validated)
+
+
+def _validate_cap_allow(cap_allow: Sequence[str]) -> tuple[str, ...]:
+    if isinstance(cap_allow, (str, bytes)):
+        raise ValueError("cap_allow must be a sequence of capability names, not a string.")
+    validated: list[str] = []
+    for raw in cap_allow:
+        if not isinstance(raw, str):
+            raise ValueError("cap_allow entries must be strings.")
+        if not raw or not raw.strip():
+            raise ValueError("cap_allow must not contain empty or whitespace-only entries.")
+        if any(ch.isspace() or ch in {",", "\x00"} for ch in raw):
+            raise ValueError(f"cap_allow entry contains invalid whitespace, comma, or NUL character: {raw!r}")
+        validated.append(raw)
+    return tuple(validated)
+
+
+def _parse_cap_allow_cli(raw: str) -> tuple[str, ...]:
+    if not raw or not raw.strip():
+        raise ValueError("--cap-allow must not be empty or whitespace-only.")
+    parts: list[str] = []
+    for segment in raw.split(","):
+        cleaned = segment.strip()
+        if not cleaned:
+            raise ValueError(f"--cap-allow contains empty or whitespace-only segment: {raw!r}")
+        if any(ch.isspace() or ch == "\x00" for ch in cleaned):
+            raise ValueError(f"--cap-allow capability contains invalid whitespace or NUL character: {cleaned!r}")
+        parts.append(cleaned)
+    return tuple(parts)
+
+
 def run_in_environment(
     command: Sequence[str],
     *,
@@ -515,6 +564,10 @@ def run_in_environment(
     isolation_mode: str = "native",
     network_mode: str = "none",
     image_profile: str | None = None,
+    mount_ro: Sequence[str] = (),
+    mount_rw: Sequence[str] = (),
+    cap_allow: Sequence[str] = (),
+    cap_max_requests: int | None = None,
     analysis_cache_hit: bool | None = None,
     panel_data_sha256: str | None = None,
     analysis_hash: str | None = None,
@@ -524,6 +577,22 @@ def run_in_environment(
     """Prepare/reuse a MAS environment and run `command` with provenance env bindings."""
     if not command:
         raise ValueError("run_in_environment requires a non-empty command sequence.")
+
+    validated_mount_ro = _validate_mount_specs(mount_ro, "mount_ro")
+    validated_mount_rw = _validate_mount_specs(mount_rw, "mount_rw")
+    validated_cap_allow = _validate_cap_allow(cap_allow)
+
+    if (validated_mount_ro or validated_mount_rw) and execution_backend != "sandbox":
+        raise ValueError("mount_ro/mount_rw require execution_backend='sandbox'.")
+    if validated_cap_allow and (execution_backend != "sandbox" or network_mode != "gateway-only"):
+        raise ValueError("cap_allow requires execution_backend='sandbox' and network_mode='gateway-only'.")
+    if cap_max_requests is not None:
+        if not validated_cap_allow:
+            raise ValueError("cap_max_requests requires cap_allow.")
+        if isinstance(cap_max_requests, bool) or not isinstance(cap_max_requests, int) or not (1 <= cap_max_requests <= 10000):
+            raise ValueError("cap_max_requests must be in 1..=10000.")
+
+    effective_isolation = isolation_mode if (execution_backend != "sandbox" or isolation_mode != "native") else "sandbox"
 
     root = artifact_root.resolve()
     prepared = prepare_environment(
@@ -542,10 +611,14 @@ def run_in_environment(
             "opl-fleet",
             "run",
             "--isolation",
-            isolation_mode if isolation_mode != "native" else "sandbox",
+            effective_isolation,
             "--network",
             network_mode,
             *(["--profile", image_profile] if image_profile else []),
+            *[arg for spec in validated_mount_ro for arg in ("--mount-ro", spec)],
+            *[arg for spec in validated_mount_rw for arg in ("--mount-rw", spec)],
+            *(["--cap-allow", ",".join(validated_cap_allow)] if validated_cap_allow else []),
+            *(["--cap-max-requests", str(cap_max_requests)] if cap_max_requests is not None else []),
             "--",
             *cmd_list,
         ]
@@ -599,7 +672,7 @@ def run_in_environment(
         "selected_profile_ids": list(prepared.selected_profile_ids),
         "reused_cached_manifest": prepared.reused_cached_manifest,
         "execution_backend": execution_backend,
-        "isolation_mode": isolation_mode,
+        "isolation_mode": effective_isolation,
         "network_mode": network_mode,
         "analysis_cache_hit": analysis_cache_hit,
         "panel_data_sha256": panel_data_sha256,
@@ -647,6 +720,10 @@ def _build_parser() -> argparse.ArgumentParser:
             p.add_argument("--isolation", dest="isolation_mode", default="native", choices=("native", "sandbox", "microvm"))
             p.add_argument("--network", dest="network_mode", default="none", choices=("none", "gateway-only", "full"))
             p.add_argument("--image-profile", dest="image_profile", default=None)
+            p.add_argument("--mount-ro", dest="mount_ro", action="append", default=[])
+            p.add_argument("--mount-rw", dest="mount_rw", action="append", default=[])
+            p.add_argument("--cap-allow", dest="cap_allow", default=None)
+            p.add_argument("--cap-max-requests", dest="cap_max_requests", type=int, default=None)
             p.add_argument("--json", action="store_true", default=False)
             p.add_argument("command", nargs=argparse.REMAINDER)
     return parser
@@ -687,6 +764,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             sys.stderr.write("env_runner run requires `-- <command> [args...]`.\n")
             return 2
 
+        parsed_cap_allow = _parse_cap_allow_cli(args.cap_allow) if args.cap_allow is not None else ()
+
         outcome = run_in_environment(
             cmd,
             artifact_root=artifact_root,
@@ -700,6 +779,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             isolation_mode=args.isolation_mode,
             network_mode=args.network_mode,
             image_profile=args.image_profile,
+            mount_ro=args.mount_ro,
+            mount_rw=args.mount_rw,
+            cap_allow=parsed_cap_allow,
+            cap_max_requests=args.cap_max_requests,
         )
         if args.json:
             sys.stdout.write(json.dumps(outcome, ensure_ascii=False) + "\n")
@@ -709,6 +792,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             if outcome["stderr"]:
                 sys.stderr.write(outcome["stderr"])
         return int(outcome["exit_code"])
+    except ValueError as err:
+        err_payload = {
+            "ok": False,
+            "failure_phase": "argument_validation",
+            "code": "invalid_sandbox_arguments",
+            "message": str(err),
+        }
+        sys.stderr.write(json.dumps(err_payload, ensure_ascii=False) + "\n")
+        return 2
     except EnvironmentPreparationError as err:
         err_payload = {
             "ok": False,
