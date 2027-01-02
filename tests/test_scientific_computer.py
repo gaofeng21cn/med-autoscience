@@ -9,6 +9,7 @@ import time
 
 import pytest
 
+from med_autoscience import env_runner
 from med_autoscience.research_codemode import (
     PhiRedactionError,
     assert_panel_data_deidentified,
@@ -22,6 +23,7 @@ from med_autoscience.scientific_computer import (
     WarmPythonKernelPool,
     build_panel_data_v1,
     build_sandbox_command,
+    execute_native_command,
     hash_file,
     hash_raw_inputs,
     run_analysis,
@@ -281,3 +283,363 @@ def test_research_codemode_bounds_and_suppression() -> None:
     miss = profile_missingness(rows)
     assert "patient_id" not in miss["summary"]["missingness"]
     assert miss["byte_length"] <= miss["max_bytes"]
+
+
+def _make_stub_prepared(artifact_root: Path) -> env_runner.PreparedEnvironment:
+    manifest_path = artifact_root / "artifacts" / "env" / "env-stub1234.manifest.json"
+    return env_runner.PreparedEnvironment(
+        profile_key="stub1234",
+        selected_profile_ids=("analysis-display",),
+        requirement_profile_path=artifact_root / "req.json",
+        manifest_path=manifest_path,
+        manifest_ref="artifacts/env/env-stub1234.manifest.json",
+        manifest_sha256="sha256:" + "0" * 64,
+        resolved_binaries={"python3": "/usr/bin/python3"},
+        python_packages=(),
+        r_packages=(),
+        reused_cached_manifest=True,
+    )
+
+
+def test_env_runner_sandbox_mounts_and_capabilities_positive(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    captured: list[list[str]] = []
+
+    monkeypatch.setattr(
+        env_runner,
+        "prepare_environment",
+        lambda **kwargs: _make_stub_prepared(kwargs["artifact_root"]),
+    )
+
+    class _Proc:
+        returncode = 0
+        stdout = "ok\n"
+        stderr = ""
+
+    def _fake_run(cmd: list[str], **kwargs: object) -> _Proc:
+        captured.append(list(cmd))
+        return _Proc()
+
+    monkeypatch.setattr(env_runner.subprocess, "run", _fake_run)
+
+    raw_host = tmp_path / "raw"
+    derived_host = tmp_path / "derived"
+    res = env_runner.run_in_environment(
+        ["python3", "analyze.py"],
+        artifact_root=tmp_path,
+        execution_backend="sandbox",
+        network_mode="gateway-only",
+        image_profile="opl-sci-biomed",
+        mount_ro=[f"{raw_host}:/data/raw"],
+        mount_rw=[f"{derived_host}:/work/derived/abc"],
+        cap_allow=["llm.rp_local", "tts.zh"],
+        cap_max_requests=12,
+    )
+    assert res["exit_code"] == 0
+    assert res["isolation_mode"] == "sandbox"
+    assert captured[-1] == [
+        "opl-fleet",
+        "run",
+        "--isolation",
+        "sandbox",
+        "--network",
+        "gateway-only",
+        "--profile",
+        "opl-sci-biomed",
+        "--mount-ro",
+        f"{raw_host}:/data/raw",
+        "--mount-rw",
+        f"{derived_host}:/work/derived/abc",
+        "--cap-allow",
+        "llm.rp_local,tts.zh",
+        "--cap-max-requests",
+        "12",
+        "--",
+        "python3",
+        "analyze.py",
+    ]
+    receipt_on_disk = json.loads((tmp_path / res["receipt_ref"]).read_text(encoding="utf-8"))
+    assert receipt_on_disk["isolation_mode"] == "sandbox"
+
+    # Without explicit mounts, sandbox must NOT implicitly auto-mount artifact_root or raw/.
+    res_no_mount = env_runner.run_in_environment(
+        ["python3", "noop.py"],
+        artifact_root=tmp_path,
+        execution_backend="sandbox",
+    )
+    assert res_no_mount["isolation_mode"] == "sandbox"
+    assert "--mount-ro" not in captured[-1]
+    assert "--mount-rw" not in captured[-1]
+    assert captured[-1] == [
+        "opl-fleet",
+        "run",
+        "--isolation",
+        "sandbox",
+        "--network",
+        "none",
+        "--",
+        "python3",
+        "noop.py",
+    ]
+
+    # CLI `env_runner.main` forwards sandbox mounts, capabilities, and writes sandbox receipt.
+    rc = env_runner.main([
+        "run",
+        "--artifact-root",
+        str(tmp_path),
+        "--backend",
+        "sandbox",
+        "--network",
+        "gateway-only",
+        "--image-profile",
+        "opl-sci-biomed",
+        "--mount-ro",
+        f"{raw_host}:/data/raw",
+        "--mount-rw",
+        f"{derived_host}:/work/derived/abc",
+        "--cap-allow",
+        "tts.zh,llm.rp_local",
+        "--cap-max-requests",
+        "25",
+        "--json",
+        "--",
+        "python3",
+        "cli_step.py",
+    ])
+    assert rc == 0
+    cli_out = json.loads(capsys.readouterr().out)
+    assert cli_out["isolation_mode"] == "sandbox"
+    assert captured[-1] == [
+        "opl-fleet",
+        "run",
+        "--isolation",
+        "sandbox",
+        "--network",
+        "gateway-only",
+        "--profile",
+        "opl-sci-biomed",
+        "--mount-ro",
+        f"{raw_host}:/data/raw",
+        "--mount-rw",
+        f"{derived_host}:/work/derived/abc",
+        "--cap-allow",
+        "tts.zh,llm.rp_local",
+        "--cap-max-requests",
+        "25",
+        "--",
+        "python3",
+        "cli_step.py",
+    ]
+
+
+def test_env_runner_sandbox_validation_fail_closed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def _must_not_run(**kwargs: object) -> object:
+        raise AssertionError("prepare_environment should not run on invalid arguments")
+
+    monkeypatch.setattr(env_runner, "prepare_environment", _must_not_run)
+
+    invalid_api_cases: list[dict[str, object]] = [
+        {"execution_backend": "native", "isolation_mode": "microvm"},
+        {"execution_backend": "native", "isolation_mode": "sandbox"},
+        {"execution_backend": "native", "mount_ro": [f"{tmp_path}:/data/raw"]},
+        {"execution_backend": "native", "mount_rw": [f"{tmp_path}:/work/out"]},
+        {"execution_backend": "sandbox", "network_mode": "none", "cap_allow": ["tts.zh"]},
+        {"execution_backend": "native", "network_mode": "gateway-only", "cap_allow": ["tts.zh"]},
+        {"execution_backend": "sandbox", "network_mode": "gateway-only", "cap_max_requests": 5},
+        {"execution_backend": "sandbox", "network_mode": "gateway-only", "cap_allow": ["tts.zh"], "cap_max_requests": 0},
+        {"execution_backend": "sandbox", "network_mode": "gateway-only", "cap_allow": ["tts.zh"], "cap_max_requests": 10001},
+        {"execution_backend": "sandbox", "mount_ro": [""]},
+        {"execution_backend": "sandbox", "mount_ro": ["/no_colon"]},
+        {"execution_backend": "sandbox", "mount_ro": [":/data/raw"]},
+        {"execution_backend": "sandbox", "mount_rw": [f"{tmp_path}:"]},
+        {"execution_backend": "sandbox", "mount_ro": [f"{tmp_path}\n:/data/raw"]},
+        {"execution_backend": "sandbox", "mount_rw": [f"{tmp_path}:/work/out\x00"]},
+        {"execution_backend": "sandbox", "network_mode": "gateway-only", "cap_allow": [""]},
+        {"execution_backend": "sandbox", "network_mode": "gateway-only", "cap_allow": [" "]},
+        {"execution_backend": "sandbox", "network_mode": "gateway-only", "cap_allow": ["a,b"]},
+    ]
+    for kwargs in invalid_api_cases:
+        with pytest.raises(ValueError):
+            env_runner.run_in_environment(["python3", "x.py"], artifact_root=tmp_path, **kwargs)  # type: ignore[arg-type]
+
+    invalid_cli_cases = [
+        ["run", "--artifact-root", str(tmp_path), "--backend", "native", "--isolation", "microvm", "--", "echo", "hi"],
+        ["run", "--artifact-root", str(tmp_path), "--backend", "native", "--mount-ro", f"{tmp_path}:/data/raw", "--", "echo", "hi"],
+        ["run", "--artifact-root", str(tmp_path), "--backend", "sandbox", "--network", "none", "--cap-allow", "tts.zh", "--", "echo", "hi"],
+        ["run", "--artifact-root", str(tmp_path), "--backend", "sandbox", "--network", "gateway-only", "--cap-allow", "", "--", "echo", "hi"],
+        ["run", "--artifact-root", str(tmp_path), "--backend", "sandbox", "--network", "gateway-only", "--cap-allow", "a,,b", "--", "echo", "hi"],
+        ["run", "--artifact-root", str(tmp_path), "--backend", "sandbox", "--network", "gateway-only", "--cap-allow", "a, ,b", "--", "echo", "hi"],
+        ["run", "--artifact-root", str(tmp_path), "--backend", "sandbox", "--network", "gateway-only", "--cap-max-requests", "5", "--", "echo", "hi"],
+        ["run", "--artifact-root", str(tmp_path), "--backend", "sandbox", "--network", "gateway-only", "--cap-allow", "tts.zh", "--cap-max-requests", "0", "--", "echo", "hi"],
+        ["run", "--artifact-root", str(tmp_path), "--backend", "sandbox", "--network", "gateway-only", "--cap-allow", "tts.zh", "--cap-max-requests", "10001", "--", "echo", "hi"],
+    ]
+    for argv in invalid_cli_cases:
+        rc = env_runner.main(argv)
+        assert rc == 2
+        captured_io = capsys.readouterr()
+        err_doc = json.loads(captured_io.err)
+        assert err_doc["ok"] is False
+        assert err_doc["failure_phase"] == "argument_validation"
+        assert err_doc["code"] == "invalid_sandbox_arguments"
+
+
+def test_execute_native_command_sandbox_forwarding(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: list[list[str]] = []
+
+    monkeypatch.setattr(
+        "med_autoscience.scientific_computer.shutil.which",
+        lambda name: "/usr/local/bin/opl-fleet" if name == "opl-fleet" else None,
+    )
+    monkeypatch.setattr(
+        env_runner,
+        "prepare_environment",
+        lambda **kwargs: _make_stub_prepared(kwargs["artifact_root"]),
+    )
+
+    class _Proc:
+        returncode = 0
+        stdout = "done\n"
+        stderr = ""
+
+    def _fake_run(cmd: list[str], **kwargs: object) -> _Proc:
+        captured.append(list(cmd))
+        return _Proc()
+
+    monkeypatch.setattr(env_runner.subprocess, "run", _fake_run)
+
+    raw_host = tmp_path / "raw"
+    derived_host = tmp_path / "derived"
+    out = execute_native_command(
+        ["python3", "step.py"],
+        artifact_root=tmp_path,
+        execution_backend="sandbox",
+        network_mode="gateway-only",
+        image_profile="opl-sci-biomed",
+        mount_ro=[f"{raw_host}:/data/raw"],
+        mount_rw=[f"{derived_host}:/work/derived/abc"],
+        cap_allow=["llm.rp_local"],
+        cap_max_requests=8,
+    )
+    assert out["exit_code"] == 0
+    assert out["isolation_mode"] == "sandbox"
+    assert captured[-1] == [
+        "opl-fleet",
+        "run",
+        "--isolation",
+        "sandbox",
+        "--network",
+        "gateway-only",
+        "--profile",
+        "opl-sci-biomed",
+        "--mount-ro",
+        f"{raw_host}:/data/raw",
+        "--mount-rw",
+        f"{derived_host}:/work/derived/abc",
+        "--cap-allow",
+        "llm.rp_local",
+        "--cap-max-requests",
+        "8",
+        "--",
+        "python3",
+        "step.py",
+    ]
+
+    monkeypatch.setattr("med_autoscience.scientific_computer.shutil.which", lambda _name: None)
+    with pytest.raises(ValueError, match="mount_ro"):
+        execute_native_command(
+            ["python3", "step.py"],
+            artifact_root=tmp_path,
+            execution_backend="sandbox",
+            mount_ro=("/bad",),
+        )
+    with pytest.raises(FileNotFoundError, match="opl-fleet"):
+        execute_native_command(
+            ["python3", "step.py"],
+            artifact_root=tmp_path,
+            execution_backend="sandbox",
+        )
+
+
+def test_build_sandbox_command_cap_allow_validation(tmp_path: Path) -> None:
+    ws = ScientificWorkspace(raw_dir=tmp_path / "raw", work_root=tmp_path / "work")
+    ahash = "sha256:" + "b" * 64
+
+    cmd = build_sandbox_command(
+        stage_phase="analysis",
+        workspace=ws,
+        analysis_hash=ahash,
+        command=["python3", "a.py"],
+        network_mode="gateway-only",
+        cap_allow=["llm.rp_local", "tts.zh"],
+        cap_max_requests=10,
+    )
+    assert "--cap-allow" in cmd
+    assert cmd[cmd.index("--cap-allow") + 1] == "llm.rp_local,tts.zh"
+    assert cmd[cmd.index("--cap-max-requests") + 1] == "10"
+
+    with pytest.raises(ValueError, match="isolation_mode"):
+        build_sandbox_command(
+            stage_phase="analysis",
+            workspace=ws,
+            analysis_hash=ahash,
+            command=["python3", "a.py"],
+            isolation_mode="native",
+        )
+    with pytest.raises(ValueError, match="Display phase"):
+        build_sandbox_command(
+            stage_phase="display",
+            workspace=ws,
+            analysis_hash=ahash,
+            command=["Rscript", "d.R"],
+            network_mode="none",
+            cap_allow=["tts.zh"],
+        )
+    with pytest.raises(ValueError, match="gateway-only"):
+        build_sandbox_command(
+            stage_phase="analysis",
+            workspace=ws,
+            analysis_hash=ahash,
+            command=["python3", "a.py"],
+            network_mode="none",
+            cap_allow=["tts.zh"],
+        )
+    for bad_caps in ([""], [" "], ["a", " "], ["a,b"]):
+        with pytest.raises(ValueError):
+            build_sandbox_command(
+                stage_phase="analysis",
+                workspace=ws,
+                analysis_hash=ahash,
+                command=["python3", "a.py"],
+                network_mode="gateway-only",
+                cap_allow=bad_caps,
+            )
+    with pytest.raises(ValueError, match="cap_max_requests"):
+        build_sandbox_command(
+            stage_phase="analysis",
+            workspace=ws,
+            analysis_hash=ahash,
+            command=["python3", "a.py"],
+            network_mode="gateway-only",
+            cap_max_requests=5,
+        )
+    for bad_max in (0, 10001):
+        with pytest.raises(ValueError, match="1..=10000"):
+            build_sandbox_command(
+                stage_phase="analysis",
+                workspace=ws,
+                analysis_hash=ahash,
+                command=["python3", "a.py"],
+                network_mode="gateway-only",
+                cap_allow=["tts.zh"],
+                cap_max_requests=bad_max,
+            )
