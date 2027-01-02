@@ -51,6 +51,7 @@ MAS 不维护 repo-local product shell、cockpit、Portal、HTML/Markdown render
 MAS 产品知识由 `contracts/durable_knowledge_catalog.json` 登记，采用 OPL 的 `scope`（product/owner/topic/project）与 `content_kind`（mechanism/policy/state/decision）合同。已有 Obsidian 或 Markdown 资料库可直接绑定为主源，研究原始数据、文献、论文与分析结果继续由业务工程维护，`memory/portfolio/data_assets/` 仅作数据资产治理投影。读取、来源变更与写回边界见 [知识与记忆政策](./policies/domain_memory_markdown_first_policy.md)。
 
 - 公开 Stage 接口与七个 closed registry handler 的边界见 [Runtime 边界](./runtime/runtime_boundary.md)。
+- Analysis/Display 解耦、Early Cutoff、`panel_data.v1`、三级执行后端与 `research_codemode` 蓝图见 [Scientific Computer SSOT](./runtime/scientific_computer_execution_ssot.md)。
 - Stage 内 refinement、独立 Review/repair、跨 Stage Meta Review、decisive Attempt 路由与机械 Final Handoff 见 [Stage / Route / Handoff](./runtime/stage_route_handoff_standard.md)。
 - Review scope currentness 与 revision consumption 见 [质量循环](./runtime/progress_first_quality_loop.md)。
 - `standard_agent_interface.inventory_projection` 声明 `workspace_index.json#/studies` 只读映射（回答业务库存与状态，机器消费 JSON，`STUDY_STATUS.md` 仅为人读 ref），不因缺失 execution/telemetry ledger 改写研究状态。
