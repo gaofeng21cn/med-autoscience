@@ -511,6 +511,15 @@ def run_in_environment(
     domain: str = "mas",
     timeout_ms: int | None = None,
     prepare_timeout_ms: int = 600_000,
+    execution_backend: str = "native",
+    isolation_mode: str = "native",
+    network_mode: str = "none",
+    image_profile: str | None = None,
+    analysis_cache_hit: bool | None = None,
+    panel_data_sha256: str | None = None,
+    analysis_hash: str | None = None,
+    cache_key: Mapping[str, str] | None = None,
+    geometry_audit: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Prepare/reuse a MAS environment and run `command` with provenance env bindings."""
     if not command:
@@ -528,7 +537,19 @@ def run_in_environment(
 
     execution_id = f"mas_env_exec_{uuid.uuid4().hex[:16]}"
     cmd_list = list(command)
-    if cmd_list[0] in prepared.resolved_binaries:
+    if execution_backend == "sandbox":
+        cmd_list = [
+            "opl-fleet",
+            "run",
+            "--isolation",
+            isolation_mode if isolation_mode != "native" else "sandbox",
+            "--network",
+            network_mode,
+            *(["--profile", image_profile] if image_profile else []),
+            "--",
+            *cmd_list,
+        ]
+    elif cmd_list[0] in prepared.resolved_binaries:
         cmd_list[0] = prepared.resolved_binaries[cmd_list[0]]
     elif cmd_list[0] in {"python", "python3"}:
         cmd_list[0] = _resolve_binary(cmd_list[0], root) or sys.executable
@@ -577,6 +598,14 @@ def run_in_environment(
         "manifest_sha256": prepared.manifest_sha256,
         "selected_profile_ids": list(prepared.selected_profile_ids),
         "reused_cached_manifest": prepared.reused_cached_manifest,
+        "execution_backend": execution_backend,
+        "isolation_mode": isolation_mode,
+        "network_mode": network_mode,
+        "analysis_cache_hit": analysis_cache_hit,
+        "panel_data_sha256": panel_data_sha256,
+        "analysis_hash": analysis_hash,
+        "cache_key": dict(cache_key) if cache_key is not None else None,
+        "geometry_audit": dict(geometry_audit) if geometry_audit is not None else None,
         "failure_phase": None if exit_code == 0 else "command_execution",
         "timed_out": timed_out,
         "exit_code": exit_code,
@@ -614,6 +643,10 @@ def _build_parser() -> argparse.ArgumentParser:
             p.add_argument("--json", action="store_true", default=False)
         else:
             p.add_argument("--timeout-ms", dest="timeout_ms", type=int, default=None)
+            p.add_argument("--backend", dest="execution_backend", default="native", choices=("native", "kernel", "sandbox", "fleet_burst"))
+            p.add_argument("--isolation", dest="isolation_mode", default="native", choices=("native", "sandbox", "microvm"))
+            p.add_argument("--network", dest="network_mode", default="none", choices=("none", "gateway-only", "full"))
+            p.add_argument("--image-profile", dest="image_profile", default=None)
             p.add_argument("--json", action="store_true", default=False)
             p.add_argument("command", nargs=argparse.REMAINDER)
     return parser
@@ -663,6 +696,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             domain=args.domain,
             timeout_ms=args.timeout_ms,
             prepare_timeout_ms=args.prepare_timeout_ms,
+            execution_backend=args.execution_backend,
+            isolation_mode=args.isolation_mode,
+            network_mode=args.network_mode,
+            image_profile=args.image_profile,
         )
         if args.json:
             sys.stdout.write(json.dumps(outcome, ensure_ascii=False) + "\n")
